@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台股記帳 TW Stock Ledger - Admin</title>
+<style>
+:root{--bg:#f4f5f8;--tx:#1c2230;--mu:#6b7280;--bd:#e5e7eb;--pri:#1d4ed8;--up:#d62828;--dn:#12924a}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",Segoe UI,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+button,input,select{font:inherit}
+.top{background:#111827;color:#fff;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:16px;margin:0 12px 0 0}
+.top button{background:transparent;color:#cbd5e1;border:0;padding:7px 10px;border-radius:8px;cursor:pointer}
+.top button.on{background:#1f2937;color:#fff;font-weight:700}
+.top .sp{flex:1}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px;overflow-x:auto}
+.card h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px}.stat .l{font-size:12px;color:var(--mu)}.stat .v{font-size:22px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid #f0f1f4;text-align:left;white-space:nowrap}
+th{color:var(--mu);font-weight:600;background:#fafafa;position:sticky;top:0;cursor:pointer}
+td.n,th.n{text-align:right}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 13px;cursor:pointer;font-weight:600}
+.btn.g{background:#eef2ff;color:var(--pri)}.btn.r{background:#fee2e2;color:#b91c1c}.btn.s{padding:4px 9px;font-size:12px}
+input,select{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mu)}
+.msg{padding:10px 12px;border-radius:8px;margin-bottom:12px}.msg.err{background:#fee2e2;color:#991b1b}.msg.ok{background:#dcfce7;color:#166534}.msg.warn{background:#fef3c7;color:#92400e}
+.tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#eef0f4;color:var(--mu)}
+.tag.active{background:#dcfce7;color:#166534}.tag.disabled{background:#fee2e2;color:#991b1b}.tag.pending{background:#fef3c7;color:#92400e}
+.tag.buy{background:#fde8e8;color:var(--up)}.tag.sell{background:#e2f5ea;color:var(--dn)}
+.login{max-width:340px;margin:80px auto}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.loading{position:fixed;inset:0;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;z-index:30}
+.spin{width:34px;height:34px;border:4px solid #c7d2fe;border-top-color:var(--pri);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-start;justify-content:center;z-index:20;padding:30px 10px;overflow:auto}
+.modal .card{max-width:900px;width:100%}
+a.lk{color:var(--pri);cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ld" class="loading" style="display:none"><div class="spin"></div></div>
+<script>window.TW_API='https://script.google.com/macros/s/AKfycbwVUA0jsCTe7G8PjiyjkDRm9eHrVuAleXCoXSq_XaGja2PQT6dCPe_JxDK0aJVxjtZ5/exec';</script>
+<script>
+var L={
+zh:{admin:'後台',pw:'後台密碼',login:'登入',logout:'登出',ov:'總覽',users:'用戶',trades:'交易紀錄',stocks:'股票與股利',settings:'設定',
+ nUsers:'用戶數',nActive:'已啟用',nPending:'待驗證',newToday:'今天新註冊',nTrades:'交易筆數',nStocks:'股票清單',mail:'今日剩餘電郵額度',lastUpd:'最後更新股價',
+ top:'熱門持股（持有人數）',holders:'持有人數',email:'電郵',name:'暱稱',created:'註冊時間',last:'最後登入',status:'狀態',hold:'持股數',cost:'成本',value:'市值',divs:'累計股利',
+ act:'操作',disable:'停用',enable:'啟用',detail:'明細',search:'搜尋…',csv:'下載 CSV',type:'買賣',code:'代號',date:'日期',price:'價格',qty:'股數',fee:'手續費',tax:'證交稅',note:'備註',
+ buy:'買進',sell:'賣出',updAll:'一鍵更新全部股價與股利',updOne:'更新',market:'市場',priceDate:'股價日期',divUpd:'股利更新',divCnt:'股利筆數',exDate:'除權息日',cash:'現金股利/股',
+ ratio:'配股比例（每股配幾股）',src:'來源',ignored:'忽略',ignore:'忽略',unignore:'恢復',edit:'修改',add:'新增 / 修正一筆',save:'儲存',saved:'已儲存',close:'關閉',
+ site:'網站名稱',verify:'註冊需電郵驗證碼',yes:'是',no:'否',feeRate:'手續費率',feeDisc:'手續費折扣（例 0.6 = 6 折）',feeMin:'整股最低手續費',feeMinOdd:'零股最低手續費',
+ taxStock:'證交稅（股票）',taxEtf:'證交稅（ETF）',chgPw:'修改後台密碼',oldPw:'目前密碼',newPw:'新密碼（至少 8 位）',mustChange:'你還在用首次密碼，請到「設定」修改。',
+ confirmUpd:'更新全部可能需要 1～3 分鐘，確定？',updDone:'已更新：{s} 檔股票清單，{h} 檔持股的股利',shares:'持股',avg:'均價',pl:'損益',realized:'已實現',
+ subs:'會員',members:'有效會員',pendingSubs:'待審核付款',paperAcc:'模擬帳戶',paperTr:'模擬交易筆數',memberUntil:'會員到期',paperBest:'模擬最佳報酬',
+ plan:'方案',amount:'金額',ref:'付款參考',approve:'開通',reject:'拒絕',revoke:'撤銷',approveQ:'確認已收到款項並開通？',revokeQ:'確定撤銷這筆會員？',manual:'手動開通',months:'月數',
+ pending:'待審核',approved:'已開通',rejected:'已拒絕',revoked:'已撤銷',period:'期間',month:'月費',year:'年費',
+ priceMonth:'會員月費（NT$）',priceYear:'會員年費（NT$）',payInfo:'付款說明（會顯示在會員頁，例：銀行代碼、帳號、戶名，或 PayPal 連結）',paperCash:'模擬帳戶初始資金',paperFree:'免費用戶模擬帳戶數',paperMember:'會員模擬帳戶數',
+ needPayInfo:'尚未填寫「付款說明」，用戶看不到付款方式。請到「設定」填寫。',
+ divHint:'Yahoo 資料有誤時在這裡手動修正；手動輸入的不會被自動更新覆蓋。配股例：每 1,000 股配 50 股 → 0.05。0050 一拆四 → 3。',pick:'選擇股票查看股利'},
+en:{admin:'Admin',pw:'Admin password',login:'Log in',logout:'Log out',ov:'Overview',users:'Users',trades:'Trades',stocks:'Stocks & dividends',settings:'Settings',
+ nUsers:'Users',nActive:'Active',nPending:'Pending',newToday:'New today',nTrades:'Trades',nStocks:'Stock list',mail:'Emails left today',lastUpd:'Last price update',
+ top:'Most held (holders)',holders:'Holders',email:'Email',name:'Name',created:'Created',last:'Last login',status:'Status',hold:'Holdings',cost:'Cost',value:'Value',divs:'Dividends',
+ act:'Action',disable:'Disable',enable:'Enable',detail:'Detail',search:'Search…',csv:'Download CSV',type:'Type',code:'Code',date:'Date',price:'Price',qty:'Shares',fee:'Fee',tax:'Tax',note:'Note',
+ buy:'Buy',sell:'Sell',updAll:'Update all prices & dividends',updOne:'Update',market:'Market',priceDate:'Price date',divUpd:'Div. updated',divCnt:'Div. rows',exDate:'Ex-date',cash:'Cash / share',
+ ratio:'Stock ratio (new shares per share)',src:'Source',ignored:'Ignored',ignore:'Ignore',unignore:'Restore',edit:'Edit',add:'Add / fix a record',save:'Save',saved:'Saved',close:'Close',
+ site:'Site name',verify:'Email code required on sign-up',yes:'Yes',no:'No',feeRate:'Fee rate',feeDisc:'Fee discount (0.6 = 40% off)',feeMin:'Min fee (board lot)',feeMinOdd:'Min fee (odd lot)',
+ taxStock:'Tax (stocks)',taxEtf:'Tax (ETF)',chgPw:'Change admin password',oldPw:'Current password',newPw:'New password (min 8)',mustChange:'You are still using the initial password — change it in Settings.',
+ confirmUpd:'Updating everything may take 1–3 minutes. Continue?',updDone:'Updated: {s} stocks listed, dividends for {h} held stocks',shares:'Shares',avg:'Avg',pl:'P/L',realized:'Realized',
+ subs:'Members',members:'Active members',pendingSubs:'Pending payments',paperAcc:'Paper accounts',paperTr:'Paper trades',memberUntil:'Member until',paperBest:'Best paper return',
+ plan:'Plan',amount:'Amount',ref:'Reference',approve:'Approve',reject:'Reject',revoke:'Revoke',approveQ:'Payment received — activate membership?',revokeQ:'Revoke this membership?',manual:'Activate manually',months:'Months',
+ pending:'Pending',approved:'Active',rejected:'Rejected',revoked:'Revoked',period:'Period',month:'Monthly',year:'Yearly',
+ priceMonth:'Monthly price (NT$)',priceYear:'Yearly price (NT$)',payInfo:'Payment instructions (shown on the member page: bank code, account, name, or a PayPal link)',paperCash:'Paper starting cash',paperFree:'Paper accounts (free)',paperMember:'Paper accounts (member)',
+ needPayInfo:'Payment instructions are empty, so users cannot see how to pay. Fill them in under Settings.',
+ divHint:'Fix wrong Yahoo data here; manual rows are never overwritten. Stock ratio e.g. 50 per 1,000 → 0.05; 1-to-4 split → 3.',pick:'Pick a stock to view dividends'}};
+var ERR={badNum:'數字不正確 / Invalid number',badEmail:'電郵格式不正確 / Invalid email',badLogin:'密碼錯誤 / Wrong password',tooMany:'嘗試太多次，15 分鐘後再試 / Too many attempts',login:'請重新登入 / Please log in again',pwShort:'密碼至少 8 位 / Min 8 chars',
+ noStock:'找不到股票 / Stock not found',badDate:'日期不正確 / Bad date',notFound:'找不到 / Not found'};
+var A={token:ss('tw_adm'),lang:ss('tw_lang')||'zh',tab:'ov',data:{},q:'',sort:null,msg:null,code:''};
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||localStorage.getItem(k);if(v===null){sessionStorage.removeItem(k);}else sessionStorage.setItem(k,v);}catch(e){return null;}}
+function t(k,o){var s=L[A.lang][k]||k;if(o)for(var x in o)s=s.replace('{'+x+'}',o[x]);return s;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n,d){d=d||0;return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function cls(n){return n>0?'up':n<0?'dn':'';}
+function $(id){return document.getElementById(id);}
+function load(on){$('ld').style.display=on?'flex':'none';}
+function terr(e){e=String(e||'');return ERR[e]||e.replace(/^server:/,'⚠ ');}
+function rpc(fn,args){return new Promise(function(res,rej){
+  if(window.google&&google.script&&google.script.run){var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej);r[fn].apply(r,args);return;}
+  fetch(window.TW_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})}).then(function(x){return x.json();}).then(res,rej);});}
+function run(fn,args){load(true);return new Promise(function(res,rej){rpc(fn,args).then(function(x){load(false);if(x&&x.ok)res(x.data);else{if(x&&x.error==='login'){A.token=null;ss('tw_adm',null);render();}rej(x?x.error:'?');}},
+  function(e){load(false);rej('server:'+(e&&e.message||e));});});}
+function api(a,p){return run('adminApi',[a,p||{},A.token]);}
+function oops(e){A.msg=['err',terr(e)];render();}
+
+function doLogin(){run('adminLogin',[$('pw').value]).then(function(d){A.token=d.token;ss('tw_adm',d.token);A.msg=null;tab('ov');},oops);}
+function logout(){A.token=null;ss('tw_adm',null);A.data={};render();}
+function setLang(){A.lang=A.lang==='zh'?'en':'zh';try{localStorage.setItem('tw_lang',A.lang);}catch(e){}render();}
+function tab(x){A.tab=x;A.q='';A.sort=null;A.msg=null;var m={ov:'overview',users:'users',subs:'subs',trades:'trades',stocks:'stocks',settings:'getSettings'}[x];
+  render();api(m).then(function(d){A.data[x]=d;render();},oops);}
+
+function render(){
+  if(!A.token){$('app').innerHTML='<div class="login"><div class="card"><h2>🔐 台股記帳 TW Stock Ledger · '+t('admin')+'</h2>'+(A.msg?'<div class="msg err">'+esc(A.msg[1])+'</div>':'')+
+    '<label>'+t('pw')+'</label><input id="pw" type="password" style="width:100%" onkeydown="if(event.key===\'Enter\')doLogin()"><div style="margin-top:12px"><button class="btn" style="width:100%" onclick="doLogin()">'+t('login')+'</button></div>'+
+    '<div style="margin-top:10px;text-align:right"><a class="lk" onclick="setLang()">'+(A.lang==='zh'?'English':'中文')+'</a></div></div></div>';return;}
+  var h='<div class="top"><h1>台股記帳 TW Stock Ledger · '+t('admin')+'</h1>'+['ov','users','subs','trades','stocks','settings'].map(function(x){return '<button class="'+(A.tab===x?'on':'')+'" onclick="tab(\''+x+'\')">'+t(x)+'</button>';}).join('')+
+    '<span class="sp"></span><button onclick="setLang()">'+(A.lang==='zh'?'EN':'中文')+'</button><button onclick="logout()">'+t('logout')+'</button></div><div class="wrap">';
+  if(A.msg)h+='<div class="msg '+A.msg[0]+'">'+esc(A.msg[1])+'</div>';
+  var d=A.data[A.tab];
+  h+= d===undefined?'<div class="mu">…</div>':({ov:vOv,users:vUsers,subs:vSubs,trades:vTrades,stocks:vStocks,settings:vSet}[A.tab])(d);
+  $('app').innerHTML=h+'</div><div id="modal"></div>';
+}
+function stat(l,v){return '<div class="stat"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>';}
+function vOv(d){
+  return (d.mustChange?'<div class="msg warn">'+t('mustChange')+'</div>':'')+(d.payInfoEmpty?'<div class="msg warn">'+t('needPayInfo')+'</div>':'')+
+   '<div class="grid">'+stat(t('nUsers'),d.users)+stat(t('nActive'),d.active)+stat(t('nPending'),d.pending)+stat(t('newToday'),d.newToday)+stat(t('nTrades'),d.trades)+
+   stat(t('members'),d.members)+stat(t('pendingSubs'),d.pendingSubs?'<a class="lk" onclick="tab(\'subs\')">'+d.pendingSubs+'</a>':0)+stat(t('paperAcc'),d.paperAccounts)+stat(t('paperTr'),d.paperTrades)+stat(t('nStocks'),fmt(d.stocks))+stat(t('mail'),d.mailQuota)+stat(t('lastUpd'),'<span style="font-size:14px">'+esc(d.lastUpdate||'-')+'</span>')+'</div>'+
+   '<div class="card"><h2>'+t('top')+'</h2><table><tr><th>'+t('code')+'</th><th>'+t('name')+'</th><th class="n">'+t('holders')+'</th></tr>'+
+   d.top.map(function(x){return '<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td class="n">'+x.holders+'</td></tr>';}).join('')+'</table></div>';
+}
+function filt(rows,keys){var q=A.q.toLowerCase();if(!q)return rows;return rows.filter(function(r){return keys.some(function(k){return String(r[k]).toLowerCase().indexOf(q)>=0;});});}
+function srt(rows){if(!A.sort)return rows;var k=A.sort[0],dir=A.sort[1];return rows.slice().sort(function(a,b){return (a[k]>b[k]?1:a[k]<b[k]?-1:0)*dir;});}
+function sortBy(k){A.sort=A.sort&&A.sort[0]===k?[k,-A.sort[1]]:[k,-1];render();}
+function th(k,l,n){return '<th class="'+(n?'n':'')+'" onclick="sortBy(\''+k+'\')">'+l+(A.sort&&A.sort[0]===k?(A.sort[1]>0?' ▲':' ▼'):'')+'</th>';}
+function sbox(){return '<input placeholder="'+t('search')+'" value="'+esc(A.q)+'" oninput="A.q=this.value;clearTimeout(window._q);window._q=setTimeout(render,250)" id="sb">';}
+function vUsers(d){
+  var rows=srt(filt(d,['email','name','status']));
+  return '<div class="card"><div class="tools">'+sbox()+'<span class="mu">'+rows.length+'</span></div><table><tr>'+th('email',t('email'))+th('name',t('name'))+th('created',t('created'))+th('lastLogin',t('last'))+th('status',t('status'))+
+   th('memberUntil',t('memberUntil'))+th('paper',t('paperAcc'),1)+th('paperBest',t('paperBest'),1)+th('trades',t('nTrades'),1)+th('holdings',t('hold'),1)+th('cost',t('cost'),1)+th('value',t('value'),1)+th('divs',t('divs'),1)+'<th>'+t('act')+'</th></tr>'+
+   rows.map(function(u){return '<tr><td>'+esc(u.email)+'</td><td>'+esc(u.name)+'</td><td>'+esc(u.created)+'</td><td>'+esc(u.lastLogin)+'</td><td><span class="tag '+u.status+'">'+u.status+'</span></td><td>'+(u.memberUntil?'⭐ '+u.memberUntil:'')+'</td><td class="n">'+u.paper+'</td><td class="n '+cls(u.paperBest)+'">'+(u.paperBest==null?'':fmt(u.paperBest,2)+'%')+'</td>'+
+   '<td class="n">'+u.trades+'</td><td class="n">'+u.holdings+'</td><td class="n">'+fmt(u.cost)+'</td><td class="n">'+fmt(u.value)+'</td><td class="n">'+fmt(u.divs)+'</td>'+
+   '<td><button class="btn g s" onclick="detail(\''+esc(u.email)+'\')">'+t('detail')+'</button> '+(u.status==='disabled'?'<button class="btn g s" onclick="setSt(\''+esc(u.email)+'\',\'active\')">'+t('enable')+'</button>':'<button class="btn r s" onclick="setSt(\''+esc(u.email)+'\',\'disabled\')">'+t('disable')+'</button>')+'</td></tr>';}).join('')+'</table></div>';
+}
+function setSt(e,s){api('setStatus',{email:e,status:s}).then(function(){tab('users');},oops);}
+function detail(e){api('userDetail',{email:e}).then(function(d){
+  var hs=d.holdings.filter(function(x){return x.shares>0;});
+  $('modal').innerHTML='<div class="modal" onclick="if(event.target===this)this.remove()"><div class="card"><div class="tools"><h2 style="margin:0;flex:1">'+esc(e)+'</h2><button class="btn g" onclick="$(\'modal\').innerHTML=\'\'">'+t('close')+'</button></div>'+
+   '<p class="mu">'+t('value')+' NT$'+fmt(d.totals.value)+' · '+t('cost')+' NT$'+fmt(d.totals.cost)+' · '+t('pl')+' <span class="'+cls(d.totals.unreal)+'">'+fmt(d.totals.unreal)+'</span> · '+t('realized')+' '+fmt(d.totals.realized)+' · '+t('divs')+' '+fmt(d.totals.divs)+'</p>'+
+   '<table><tr><th>'+t('code')+'</th><th>'+t('name')+'</th><th class="n">'+t('shares')+'</th><th class="n">'+t('avg')+'</th><th class="n">'+t('price')+'</th><th class="n">'+t('value')+'</th><th class="n">'+t('pl')+'</th><th class="n">'+t('divs')+'</th></tr>'+
+   hs.map(function(x){return '<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td class="n">'+fmt(x.shares)+'</td><td class="n">'+fmt(x.avg,2)+'</td><td class="n">'+fmt(x.price,2)+'</td><td class="n">'+fmt(x.value)+'</td><td class="n '+cls(x.unreal)+'">'+fmt(x.unreal)+'</td><td class="n">'+fmt(x.divs)+'</td></tr>';}).join('')+'</table>'+
+   '<h2 style="margin-top:16px">'+t('trades')+'</h2><table><tr><th>'+t('date')+'</th><th>'+t('type')+'</th><th>'+t('code')+'</th><th class="n">'+t('price')+'</th><th class="n">'+t('qty')+'</th><th class="n">'+t('fee')+'</th><th class="n">'+t('tax')+'</th><th>'+t('note')+'</th></tr>'+
+   d.trades.map(function(x){return '<tr><td>'+x.date+'</td><td><span class="tag '+x.type+'">'+t(x.type)+'</span></td><td>'+esc(x.code)+' '+esc(d.names[x.code]||'')+'</td><td class="n">'+fmt(x.price,2)+'</td><td class="n">'+fmt(x.qty)+'</td><td class="n">'+fmt(x.fee)+'</td><td class="n">'+fmt(x.tax)+'</td><td>'+esc(x.note)+'</td></tr>';}).join('')+'</table></div></div>';
+},oops);}
+function vSubs(d){
+  var pend=d.filter(function(x){return x.status==='pending';}),rest=srt(filt(d.filter(function(x){return x.status!=='pending';}),['email','ref','status','note']));
+  var row=function(x,act){return '<tr><td>'+esc(x.created)+'</td><td>'+esc(x.email)+'</td><td>'+(t(x.plan)||x.plan)+'</td><td class="n">'+fmt(x.amount)+'</td><td>'+esc(x.ref)+'</td><td>'+esc(x.note)+'</td>'+
+    '<td><span class="tag '+(x.status==='approved'?'active':x.status==='pending'?'pending':'disabled')+'">'+t(x.status)+'</span></td><td>'+(x.start?x.start+' ~ '+x.end:'')+'</td><td>'+(x.until?'⭐ '+x.until:'')+'</td><td>'+act(x)+'</td></tr>';};
+  var hd='<tr><th>'+t('created')+'</th><th>'+t('email')+'</th><th>'+t('plan')+'</th><th class="n">'+t('amount')+'</th><th>'+t('ref')+'</th><th>'+t('note')+'</th><th>'+t('status')+'</th><th>'+t('period')+'</th><th>'+t('memberUntil')+'</th><th>'+t('act')+'</th></tr>';
+  var h='<div class="card"><h2>'+t('pendingSubs')+' ('+pend.length+')</h2>'+(pend.length?'<table>'+hd+pend.map(function(x){return row(x,function(x){
+    return '<button class="btn s" onclick="subAct(\'subApprove\',\''+x.id+'\',\'approveQ\')">'+t('approve')+'</button> <button class="btn r s" onclick="subAct(\'subReject\',\''+x.id+'\')">'+t('reject')+'</button>';});}).join('')+'</table>':'<p class="mu">—</p>')+'</div>';
+  h+='<div class="card"><h2>'+t('manual')+'</h2><div class="tools"><div><label>'+t('email')+'</label><input id="me" style="width:240px"></div><div><label>'+t('months')+'</label><input id="mm" type="number" value="12" style="width:80px"></div>'+
+    '<div><label>'+t('note')+'</label><input id="mn"></div><div><label>&nbsp;</label><button class="btn" onclick="subManual()">'+t('manual')+'</button></div></div></div>';
+  h+='<div class="card"><div class="tools">'+sbox()+'</div><table>'+hd+rest.map(function(x){return row(x,function(x){return x.status==='approved'?'<button class="btn r s" onclick="subAct(\'subRevoke\',\''+x.id+'\',\'revokeQ\')">'+t('revoke')+'</button>':'';});}).join('')+'</table></div>';
+  return h;
+}
+function subAct(a,id,q){if(q&&!confirm(t(q)))return;api(a,{id:id}).then(function(){tab('subs');},oops);}
+function subManual(){api('subManual',{email:$('me').value,months:$('mm').value,note:$('mn').value}).then(function(end){tab('subs');A.msg=['ok','⭐ '+end];},oops);}
+function vTrades(d){
+  var rows=srt(filt(d,['email','code','name','date','note']));
+  return '<div class="card"><div class="tools">'+sbox()+'<span class="mu">'+rows.length+'</span><button class="btn g" onclick="csv()">'+t('csv')+'</button></div><table><tr>'+th('date',t('date'))+th('email',t('email'))+th('type',t('type'))+th('code',t('code'))+th('name',t('name'))+
+   th('price',t('price'),1)+th('qty',t('qty'),1)+th('fee',t('fee'),1)+th('tax',t('tax'),1)+'<th>'+t('note')+'</th>'+th('created',t('created'))+'</tr>'+
+   rows.slice(0,1500).map(function(x){return '<tr><td>'+x.date+'</td><td>'+esc(x.email)+'</td><td><span class="tag '+x.type+'">'+t(x.type)+'</span></td><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td class="n">'+fmt(x.price,2)+'</td><td class="n">'+fmt(x.qty)+'</td><td class="n">'+fmt(x.fee)+'</td><td class="n">'+fmt(x.tax)+'</td><td>'+esc(x.note)+'</td><td class="mu">'+esc(x.created)+'</td></tr>';}).join('')+'</table></div>';
+}
+function csv(){
+  var rows=srt(filt(A.data.trades,['email','code','name','date','note'])),k=['date','email','type','code','name','price','qty','fee','tax','note','created'];
+  var s='\ufeff'+k.join(',')+'\n'+rows.map(function(r){return k.map(function(x){return '"'+String(r[x]).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='trades.csv';document.body.appendChild(a);a.click();a.remove();
+}
+function vStocks(d){
+  var h='<div class="card"><div class="tools"><button class="btn" onclick="updAll()">⟳ '+t('updAll')+'</button>'+sbox()+'</div><table><tr>'+th('code',t('code'))+th('name',t('name'))+th('market',t('market'))+th('price',t('price'),1)+th('priceDate',t('priceDate'))+th('divUpdated',t('divUpd'))+th('divCount',t('divCnt'),1)+'<th>'+t('act')+'</th></tr>'+
+   srt(filt(d,['code','name'])).map(function(x){return '<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.market)+'</td><td class="n">'+fmt(x.price,2)+'</td><td>'+esc(x.priceDate)+'</td><td class="mu">'+esc(x.divUpdated)+'</td><td class="n">'+x.divCount+'</td>'+
+   '<td><button class="btn g s" onclick="showDiv(\''+esc(x.code)+'\')">'+t('stocks').split(/ & |與/)[1]+'</button> <button class="btn g s" onclick="updOne(\''+esc(x.code)+'\')">'+t('updOne')+'</button></td></tr>';}).join('')+'</table></div>';
+  h+='<div class="card" id="divbox">'+divBox()+'</div>';
+  return h;
+}
+function updAll(){if(!confirm(t('confirmUpd')))return;api('updateAll').then(function(r){var m=['ok',t('updDone',{s:r.stocks,h:r.held})];tab('stocks');A.msg=m;},oops);}
+function updOne(c){api('updateOne',{code:c}).then(function(){var k=A.code;tab('stocks');if(k)showDiv(k);},oops);}
+function showDiv(c){A.code=c;api('dividends',{code:c}).then(function(r){A.divs=r;$('divbox').innerHTML=divBox();$('divbox').scrollIntoView();},oops);}
+function divBox(){
+  var h='<h2>'+t('stocks')+(A.code?' · '+esc(A.code):'')+'</h2><p class="mu">'+t('divHint')+'</p>'+
+   '<div class="tools"><div><label>'+t('code')+'</label><input id="dc" value="'+esc(A.code)+'" style="width:90px"></div><div><label>'+t('exDate')+'</label><input id="dd" type="date"></div>'+
+   '<div><label>'+t('cash')+'</label><input id="dv" type="number" step="0.0001" style="width:120px"></div><div><label>'+t('ratio')+'</label><input id="dr" type="number" step="0.0001" style="width:150px"></div>'+
+   '<div><label>'+t('note')+'</label><input id="dn"></div><input type="hidden" id="drow"><div><label>&nbsp;</label><button class="btn" onclick="saveDiv()">'+t('save')+'</button></div></div>';
+  if(!A.code||!A.divs)return h+'<p class="mu">'+t('pick')+'</p>';
+  return h+'<table><tr><th>'+t('exDate')+'</th><th class="n">'+t('cash')+'</th><th class="n">'+t('ratio')+'</th><th>'+t('src')+'</th><th>'+t('note')+'</th><th>'+t('act')+'</th></tr>'+
+   A.divs.map(function(x,i){return '<tr style="'+(x.ignored?'opacity:.45;text-decoration:line-through':'')+'"><td>'+x.exDate+'</td><td class="n">'+x.cash+'</td><td class="n">'+(x.ratio||'')+'</td><td>'+esc(x.source)+'</td><td>'+esc(x.note)+'</td>'+
+   '<td><button class="btn g s" onclick="editDiv('+i+')">'+t('edit')+'</button> <button class="btn '+(x.ignored?'g':'r')+' s" onclick="ignDiv('+x.row+','+(!x.ignored)+')">'+(x.ignored?t('unignore'):t('ignore'))+'</button></td></tr>';}).join('')+'</table>';
+}
+function editDiv(i){var x=A.divs[i];$('dc').value=x.code;$('dd').value=x.exDate;$('dv').value=x.cash;$('dr').value=x.ratio||'';$('dn').value=x.note;$('drow').value=x.row;$('dc').scrollIntoView();}
+function saveDiv(){var c=$('dc').value.trim().toUpperCase();api('saveDividend',{row:$('drow').value,code:c,exDate:$('dd').value,cash:$('dv').value,ratio:$('dr').value,note:$('dn').value}).then(function(){showDiv(c);},oops);}
+function ignDiv(row,ig){api('ignoreDividend',{row:row,ignored:ig}).then(function(){showDiv(A.code);},oops);}
+function vSet(d){
+  function f(k,l,tp){return '<label>'+l+'</label><input id="s_'+k+'" type="'+(tp||'text')+'" value="'+esc(d[k])+'" style="width:100%">';}
+  return '<div class="card" style="max-width:520px"><h2>'+t('settings')+'</h2>'+f('site_name',t('site'))+
+   '<label>'+t('verify')+'</label><select id="s_email_verify"><option value="1"'+(d.email_verify==='1'?' selected':'')+'>'+t('yes')+'</option><option value="0"'+(d.email_verify!=='1'?' selected':'')+'>'+t('no')+'</option></select>'+
+   f('price_month',t('priceMonth'),'number')+f('price_year',t('priceYear'),'number')+
+   '<label>'+t('payInfo')+'</label><textarea id="s_pay_info" rows="5" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px">'+esc(d.pay_info)+'</textarea>'+
+   f('paper_cash',t('paperCash'),'number')+f('paper_free',t('paperFree'),'number')+f('paper_member',t('paperMember'),'number')+
+   f('fee_rate',t('feeRate'),'number')+f('fee_discount',t('feeDisc'),'number')+f('fee_min',t('feeMin'),'number')+f('fee_min_odd',t('feeMinOdd'),'number')+f('tax_stock',t('taxStock'),'number')+f('tax_etf',t('taxEtf'),'number')+
+   '<p class="mu">'+t('mail')+'：'+d.mailQuota+'</p><button class="btn" onclick="saveSet()">'+t('save')+'</button></div>'+
+   '<div class="card" style="max-width:520px"><h2>'+t('chgPw')+'</h2><label>'+t('oldPw')+'</label><input id="op" type="password" style="width:100%"><label>'+t('newPw')+'</label><input id="np" type="password" style="width:100%">'+
+   '<div style="margin-top:12px"><button class="btn" onclick="chgPw()">'+t('save')+'</button></div></div>';
+}
+function saveSet(){var p={};['site_name','email_verify','price_month','price_year','pay_info','paper_cash','paper_free','paper_member','fee_rate','fee_discount','fee_min','fee_min_odd','tax_stock','tax_etf'].forEach(function(k){p[k]=$('s_'+k).value;});
+  api('saveSettings',p).then(function(){A.msg=['ok',t('saved')];tab('settings');A.msg=['ok',t('saved')];},oops);}
+function chgPw(){api('changePw',{oldPw:$('op').value,newPw:$('np').value}).then(function(){A.msg=['ok',t('saved')];render();},oops);}
+if(A.token)tab('ov');else render();
+</script>
+</body>
+</html>

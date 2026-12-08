@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>台股記帳 TW Stock Ledger</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--tx:#1c2230;--mu:#6b7280;--bd:#e5e7eb;--pri:#1d4ed8;--pri2:#eff4ff;--up:#d62828;--dn:#12924a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",Segoe UI,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 90px}
+.top{position:sticky;top:0;z-index:5;background:#0f1e46;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.top h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.stat .l{font-size:12px;color:var(--mu)}.stat .v{font-size:18px;font-weight:700;margin-top:2px}.stat .s{font-size:12px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mu)}.sm{font-size:12px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:600;cursor:pointer;width:100%}
+.btn.ghost{background:var(--pri2);color:var(--pri)}.btn.red{background:#fee2e2;color:#b91c1c}
+.btn:disabled{opacity:.5}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #d1d5db;border-radius:10px;background:#fff}
+input:focus,select:focus{outline:2px solid #bfdbfe;border-color:#93c5fd}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.seg{display:flex;background:#eef0f4;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--mu)}
+.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.seg button.on.buy{color:var(--up)}.seg button.on.sell{color:var(--dn)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:none;padding:8px 0 7px;font-size:11px;min-width:0;color:var(--mu);cursor:pointer}
+.nav button b{display:block;font-size:19px;font-weight:400}
+.nav button.on{color:var(--pri);font-weight:700}
+.list .it{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f0f1f4}
+.list .it:last-child{border-bottom:0}
+.r{text-align:right}.b{font-weight:700}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#eef0f4;color:var(--mu);margin-left:4px}
+.tag.buy{background:#fde8e8;color:var(--up)}.tag.sell{background:#e2f5ea;color:var(--dn)}
+.dd{position:relative}
+.ddl{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.08);max-height:260px;overflow:auto;z-index:10}
+.ddl div{padding:9px 11px;cursor:pointer;border-bottom:1px solid #f3f4f6}.ddl div:hover{background:var(--pri2)}
+.msg{padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}
+.msg.err{background:#fee2e2;color:#991b1b}.msg.ok{background:#dcfce7;color:#166534}
+.auth{max-width:400px;margin:40px auto;padding:0 14px}
+.auth .logo{text-align:center;font-size:22px;font-weight:800;margin-bottom:4px}
+.link{color:var(--pri);cursor:pointer;background:none;border:0;padding:0;font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:10px;overflow-x:auto}
+.col{flex:1;min-width:38px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.col .bar{width:70%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden}
+.col .bar i{display:block}
+.col .y{font-size:11px;color:var(--mu);margin-top:4px}.col .t{font-size:10px;color:var(--mu);margin-bottom:2px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px}
+.legend span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;border-bottom:1px solid #f0f1f4;text-align:right}th{color:var(--mu);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.empty{text-align:center;color:var(--mu);padding:26px 0}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:20}
+.loading{position:fixed;inset:0;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;z-index:30}
+.spin{width:34px;height:34px;border:4px solid #c7d2fe;border-top-color:var(--pri);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.hint{font-size:12px;color:var(--mu);margin-top:4px}
+.chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--bd);background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ld" class="loading" style="display:none"><div class="spin"></div></div>
+<script>window.TW_API='https://script.google.com/macros/s/AKfycbwVUA0jsCTe7G8PjiyjkDRm9eHrVuAleXCoXSq_XaGja2PQT6dCPe_JxDK0aJVxjtZ5/exec';</script>
+<script>
+var L = {
+zh:{
+ site:'台股記帳', tagline:'記錄買賣、追蹤持股與歷年股利', email:'電子郵件', pw:'密碼', pw8:'密碼（至少 8 位）', name:'暱稱（選填）',
+ login:'登入', register:'註冊', noAcc:'還沒有帳號？註冊', haveAcc:'已有帳號？登入', forgot:'忘記密碼？', send:'寄送驗證碼',
+ code:'6 位數驗證碼', codeSent:'驗證碼已寄到 {e}，請查收（也請檢查垃圾郵件）。', verify:'驗證並登入', resend:'重新寄送', newPw:'新密碼（至少 8 位）',
+ resetPw:'重設密碼並登入', back:'返回', privacy:'交易資料由網站管理員保管，管理員可以查看。', logout:'登出',
+ tHome:'總覽', tHold:'持股', tAdd:'記一筆', tRec:'紀錄', tDiv:'股利',
+ mv:'總市值', cost:'持股成本', unreal:'未實現損益', real:'已實現損益', divs:'累計股利', divYear:'今年股利', div12:'近 12 個月股利',
+ yld:'股利殖利率（近 12 月 / 成本）', totalRet:'含股利總報酬', yearly:'歷年股利', year:'年度', total:'合計',
+ noData:'還沒有紀錄。到「記一筆」輸入第一筆買進吧！', shares:'股數', lots:'張', sh:'股', avg:'均價', price:'現價', value:'市值', pl:'損益',
+ closed:'已出清', priceAt:'股價日期', buy:'買進', sell:'賣出', stock:'股票', stockPh:'輸入代號或名稱，例如 2330 或 台積電', date:'成交日期',
+ tprice:'成交價（每股）', qty:'股數', qtyHint:'1 張 = 1,000 股；零股直接輸入股數', fee:'手續費', tax:'證交稅', note:'備註（選填）',
+ est:'預估金額', save:'儲存', saved:'已儲存', del:'刪除', delQ:'確定刪除這筆紀錄？', deleted:'已刪除', exDate:'除權息日', perShare:'每股',
+ held:'當時持股', amount:'股利金額', stockDiv:'配股', upcoming:'即將除權息', divNote:'金額為稅前；單筆股利 ≥ NT$20,000 會另扣 2.11% 二代健保補充保費。',
+ refreshed:'股價已更新', pay:'應付', recv:'應收', etf:'ETF', unknownStock:'請從清單選擇股票', lotsLbl:'{n} 張', oddLbl:'零股',
+ feeAuto:'依設定自動估算，可自行修改', today:'今天',
+ tPaper:'模擬', tVip:'會員', paper:'模擬交易', newAcc:'＋ 新模擬帳戶', accName:'帳戶名稱（選填）', create:'建立', paperIntro:'用虛擬資金練習買賣台股，股利、配股照樣入帳。以最新成交價（延遲報價）成交，不會動到真實資產。',
+ paperLimit:'免費 {f} 個模擬帳戶，會員最多 {m} 個', totalAsset:'總資產', cashLbl:'現金', holdVal:'持股市值', retLbl:'報酬率', initLbl:'初始資金',
+ quote:'報價', getQuote:'取得報價', order:'下單', placed:'已成交', delAcc:'刪除此模擬帳戶', delAccQ:'確定刪除這個模擬帳戶？所有模擬紀錄都會消失。',
+ vsReal:'模擬 vs 真實', realRet:'真實帳戶報酬（含股利）', paperRet:'此模擬帳戶報酬', lb:'排行榜', showLb:'查看排行榜', lbNote:'只顯示報酬率與遮蔽後的電郵，不公開持股。',
+ rank:'第 {n} 名', myRank:'你的名次', since:'開始', delayNote:'報價可能延遲約 20 分鐘；非交易時間以最後成交價成交。',
+ vip:'⭐ 會員', member:'會員', memberUntil:'會員有效至 {d}', freeUser:'目前是免費用戶', benefits:'會員功能', b1:'最多 {m} 個模擬帳戶', b2:'匯出 CSV（Excel 可開）', b3:'除權息 Email 提醒（3 天前）',
+ plan:'方案', monthly:'月費', yearly2:'年費', perMonth:'/ 月', perYear:'/ 年', payHow:'付款方式', payRef:'付款參考資料（轉帳末 5 碼 / 交易編號）', submitPay:'我已付款，送出審核',
+ submitted:'已送出，管理員確認後會開通', history:'付款紀錄', pending:'審核中', approved:'已開通', rejected:'未通過', revoked:'已撤銷', noPayInfo:'管理員尚未設定付款方式，請稍後再試。',
+ csv:'⬇ 匯出 CSV', memberOnlyHint:'會員功能', remind:'除權息前 3 天 Email 提醒我', renew:'續費（會接在目前到期日之後）', disclaimer:'本網站為記帳與模擬工具，不提供任何投資建議。'
+},
+en:{
+ site:'TW Stock Ledger', tagline:'Log trades, track holdings and yearly dividends', email:'Email', pw:'Password', pw8:'Password (min 8 chars)', name:'Nickname (optional)',
+ login:'Log in', register:'Sign up', noAcc:'No account? Sign up', haveAcc:'Have an account? Log in', forgot:'Forgot password?', send:'Send code',
+ code:'6-digit code', codeSent:'A code was sent to {e} (check spam too).', verify:'Verify & log in', resend:'Resend', newPw:'New password (min 8)',
+ resetPw:'Reset & log in', back:'Back', privacy:'Your trade data is kept by the site admin, who can view it.', logout:'Log out',
+ tHome:'Home', tHold:'Holdings', tAdd:'Add', tRec:'Trades', tDiv:'Dividends',
+ mv:'Market value', cost:'Cost', unreal:'Unrealized P/L', real:'Realized P/L', divs:'Total dividends', divYear:'Dividends this year', div12:'Last 12 months',
+ yld:'Yield (12m / cost)', totalRet:'Total return incl. dividends', yearly:'Dividends by year', year:'Year', total:'Total',
+ noData:'No records yet. Add your first buy under "Add".', shares:'Shares', lots:'lots', sh:'sh', avg:'Avg', price:'Price', value:'Value', pl:'P/L',
+ closed:'Closed positions', priceAt:'Price date', buy:'Buy', sell:'Sell', stock:'Stock', stockPh:'Code or name, e.g. 2330 or TSMC', date:'Trade date',
+ tprice:'Price per share', qty:'Shares', qtyHint:'1 lot = 1,000 shares; odd lots: enter shares', fee:'Fee', tax:'Transaction tax', note:'Note (optional)',
+ est:'Estimated', save:'Save', saved:'Saved', del:'Delete', delQ:'Delete this record?', deleted:'Deleted', exDate:'Ex-date', perShare:'Per share',
+ held:'Shares held', amount:'Amount', stockDiv:'Stock div.', upcoming:'Upcoming ex-dates', divNote:'Amounts are before tax; payouts ≥ NT$20,000 also have a 2.11% NHI supplementary premium.',
+ refreshed:'Prices updated', pay:'You pay', recv:'You receive', etf:'ETF', unknownStock:'Please pick a stock from the list', lotsLbl:'{n} lots', oddLbl:'odd lot',
+ feeAuto:'Estimated from settings; you can edit', today:'Today',
+ tPaper:'Paper', tVip:'Member', paper:'Paper trading', newAcc:'+ New paper account', accName:'Account name (optional)', create:'Create', paperIntro:'Practise trading Taiwan stocks with virtual money. Dividends and stock dividends are credited. Fills at the latest (delayed) price; your real assets are untouched.',
+ paperLimit:'Free: {f} paper account, members: up to {m}', totalAsset:'Total assets', cashLbl:'Cash', holdVal:'Holdings', retLbl:'Return', initLbl:'Starting cash',
+ quote:'Quote', getQuote:'Get quote', order:'Place order', placed:'Filled', delAcc:'Delete this paper account', delAccQ:'Delete this paper account and all its records?',
+ vsReal:'Paper vs real', realRet:'Real portfolio return (incl. dividends)', paperRet:'This paper account', lb:'Leaderboard', showLb:'Show leaderboard', lbNote:'Only returns and masked emails are shown, never holdings.',
+ rank:'#{n}', myRank:'Your rank', since:'Since', delayNote:'Quotes may be ~20 min delayed; outside trading hours orders fill at the last price.',
+ vip:'⭐ Membership', member:'Member', memberUntil:'Member until {d}', freeUser:'You are on the free plan', benefits:'Member features', b1:'Up to {m} paper accounts', b2:'Export CSV (opens in Excel)', b3:'Email reminder 3 days before ex-dates',
+ plan:'Plan', monthly:'Monthly', yearly2:'Yearly', perMonth:'/ month', perYear:'/ year', payHow:'How to pay', payRef:'Payment reference (last 5 digits / transaction ID)', submitPay:'I have paid — submit',
+ submitted:'Submitted. Membership starts once the admin confirms.', history:'Payment history', pending:'Pending', approved:'Active', rejected:'Rejected', revoked:'Revoked', noPayInfo:'Payment details are not set up yet. Please try later.',
+ csv:'⬇ Export CSV', memberOnlyHint:'Members only', remind:'Email me 3 days before ex-dates', renew:'Renew (adds after your current expiry)', disclaimer:'This site is a record-keeping and simulation tool and gives no investment advice.'
+}};
+var ERR = {
+zh:{badEmail:'電子郵件格式不正確',pwShort:'密碼至少 8 位',exists:'此電郵已註冊，請直接登入',badLogin:'電郵或密碼錯誤',disabled:'此帳號已被停用',
+ notVerified:'帳號尚未驗證，請用「忘記密碼」重設或重新註冊',codeWrong:'驗證碼錯誤',codeExpired:'驗證碼已過期或錯誤太多次，請重新寄送',wait1min:'請 1 分鐘後再寄',
+ tooMany:'今天寄送次數太多，請明天再試',mailQuota:'今日電郵額度已用完，請明天再試',login:'請重新登入',noStock:'找不到這檔股票',badDate:'日期不正確（不能是未來日期）',
+ badNum:'價格與股數需大於 0',oversell:'賣出股數超過當時持股',deleteOversell:'刪除後會造成之後的賣出超過持股，請先刪除較晚的賣出',notFound:'找不到紀錄',wait5min:'5 分鐘內只能更新一次',notSetup:'系統尚未初始化',
+ memberOnly:'這是會員功能',noPrice:'暫時取不到報價',paperLimit:'模擬帳戶數已達上限',noCash:'模擬現金不足',needRef:'請填寫付款參考資料',pendingExists:'你已有一筆付款在審核中'},
+en:{badEmail:'Invalid email',pwShort:'Password must be at least 8 characters',exists:'Email already registered — please log in',badLogin:'Wrong email or password',disabled:'Account disabled',
+ notVerified:'Account not verified — use "Forgot password" or sign up again',codeWrong:'Wrong code',codeExpired:'Code expired or too many attempts — resend',wait1min:'Please wait 1 minute',
+ tooMany:'Too many codes today, try tomorrow',mailQuota:'Daily email quota used up, try tomorrow',login:'Please log in again',noStock:'Stock not found',badDate:'Invalid date (no future dates)',
+ badNum:'Price and shares must be above 0',oversell:'Selling more shares than you held',deleteOversell:'Deleting this would make a later sell exceed holdings — delete the later sell first',notFound:'Record not found',wait5min:'You can refresh once every 5 minutes',notSetup:'System not set up yet',
+ memberOnly:'Members only',noPrice:'No quote available right now',paperLimit:'Paper account limit reached',noCash:'Not enough paper cash',needRef:'Please enter a payment reference',pendingExists:'You already have a payment pending review'}};
+var COLORS=['#2563eb','#d97706','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#0d9488','#9333ea','#ca8a04','#4f46e5','#be123c'];
+
+var S = {token:ls('tw_token'), lang:ls('tw_lang')||((navigator.language||'').indexOf('zh')===0||!navigator.language?'zh':'en'), view:'login', tab:'home', d:null, email:'', form:{type:'buy'}, msg:null};
+
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+function t(k,o){var s=(L[S.lang]||L.zh)[k]||k;if(o)for(var x in o)s=s.replace('{'+x+'}',o[x]);return s;}
+function terr(e){e=String(e||'');var m=(ERR[S.lang]||ERR.zh)[e];return m||e.replace(/^server:/,'⚠ ');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n,d){d=d||0;return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function money(n,d){return (n<0?'-':'')+'NT$'+fmt(Math.abs(n),d||0);}
+function pm(n,d){return (n>0?'+':n<0?'-':'')+'NT$'+fmt(Math.abs(n),d||0);}
+function cls(n){return n>0?'up':n<0?'dn':'';}
+function pct(n){return (n>0?'+':'')+fmt(n,2)+'%';}
+function px(n){return fmt(n, n>=100?1:2);}
+function shs(n){var s=fmt(n)+' '+t('sh');if(n>=1000)s+=' · '+fmt(n/1000,n%1000?3:0)+' '+t('lots');return s;}
+function $(id){return document.getElementById(id);}
+function load(on){$('ld').style.display=on?'flex':'none';}
+function toast(m){var d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
+
+function rpc(fn,args){return new Promise(function(res,rej){
+  if(window.google&&google.script&&google.script.run){var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej);r[fn].apply(r,args);return;}
+  fetch(window.TW_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})}).then(function(x){return x.json();}).then(res,rej);});}
+function call(action,p,silent){
+  if(!silent)load(true);
+  return new Promise(function(res,rej){
+    rpc('api',[action,p||{},S.token]).then(function(r){load(false);if(r&&r.ok)res(r.data);else{var e=r?r.error:'server:?';if(e==='login'){logoutLocal();}rej(e);}},
+      function(e){load(false);rej('server:'+(e&&e.message||e));});
+  });
+}
+function logoutLocal(){S.token=null;ls('tw_token',null);S.d=null;S.view='login';render();}
+function setLang(l){S.lang=l;ls('tw_lang',l);if(S.token)call('setLang',{lang:l},true).catch(function(){});render();}
+function langBtn(){return '<button onclick="setLang(\''+(S.lang==='zh'?'en':'zh')+'\')">'+(S.lang==='zh'?'EN':'中文')+'</button>';}
+
+/* ============ 登入 / 註冊 ============ */
+function renderAuth(){
+  var v=S.view,h='<div class="auth"><div style="text-align:right">'+langBtn().replace('<button','<button class="link"')+'</div>';
+  h+='<div class="logo">📈 台股記帳 TW Stock Ledger</div><p class="mu" style="text-align:center;margin-top:0">'+t('tagline')+'</p><div class="card">';
+  if(S.msg)h+='<div class="msg '+S.msg[0]+'">'+esc(S.msg[1])+'</div>';
+  if(v==='login'){
+    h+='<label>'+t('email')+'</label><input id="em" type="email" autocomplete="email" value="'+esc(S.email)+'">'+
+      '<label>'+t('pw')+'</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()">'+
+      '<div style="margin-top:14px"><button class="btn" onclick="doLogin()">'+t('login')+'</button></div>'+
+      '<div style="display:flex;justify-content:space-between;margin-top:12px"><button class="link" onclick="go(\'register\')">'+t('noAcc')+'</button><button class="link" onclick="go(\'forgot\')">'+t('forgot')+'</button></div>';
+  }else if(v==='register'){
+    h+='<label>'+t('name')+'</label><input id="nm">'+
+      '<label>'+t('email')+'</label><input id="em" type="email" autocomplete="email" value="'+esc(S.email)+'">'+
+      '<label>'+t('pw8')+'</label><input id="pw" type="password" autocomplete="new-password">'+
+      '<p class="hint">'+t('privacy')+'</p>'+
+      '<button class="btn" onclick="doRegister()">'+t('register')+'</button>'+
+      '<div style="margin-top:12px"><button class="link" onclick="go(\'login\')">'+t('haveAcc')+'</button></div>';
+  }else if(v==='verify'){
+    h+='<p>'+t('codeSent',{e:esc(S.email)})+'</p><label>'+t('code')+'</label><input id="cd" inputmode="numeric" maxlength="6" onkeydown="if(event.key===\'Enter\')doVerify()">'+
+      '<div style="margin-top:14px"><button class="btn" onclick="doVerify()">'+t('verify')+'</button></div>'+
+      '<div style="display:flex;justify-content:space-between;margin-top:12px"><button class="link" onclick="go(\'login\')">'+t('back')+'</button><button class="link" onclick="doResend()">'+t('resend')+'</button></div>';
+  }else if(v==='forgot'){
+    h+='<label>'+t('email')+'</label><input id="em" type="email" value="'+esc(S.email)+'">'+
+      '<div style="margin-top:14px"><button class="btn" onclick="doForgot()">'+t('send')+'</button></div>'+
+      '<div style="margin-top:12px"><button class="link" onclick="go(\'login\')">'+t('back')+'</button></div>';
+  }else if(v==='reset'){
+    h+='<p>'+t('codeSent',{e:esc(S.email)})+'</p><label>'+t('code')+'</label><input id="cd" inputmode="numeric" maxlength="6">'+
+      '<label>'+t('newPw')+'</label><input id="pw" type="password" autocomplete="new-password">'+
+      '<div style="margin-top:14px"><button class="btn" onclick="doReset()">'+t('resetPw')+'</button></div>'+
+      '<div style="margin-top:12px"><button class="link" onclick="go(\'forgot\')">'+t('back')+'</button></div>';
+  }
+  return h+'</div></div>';
+}
+function go(v){var e=$('em');if(e)S.email=e.value.trim();S.view=v;S.msg=null;render();}
+function fail(e){S.msg=['err',terr(e)];render();}
+function loggedIn(r){S.token=r.token;ls('tw_token',r.token);S.msg=null;S.tab='home';if(r.user&&r.user.lang){S.lang=r.user.lang;ls('tw_lang',S.lang);}loadDash();}
+function doLogin(){S.email=$('em').value.trim();call('login',{email:S.email,password:$('pw').value}).then(loggedIn,fail);}
+function doRegister(){S.email=$('em').value.trim();call('register',{email:S.email,password:$('pw').value,name:$('nm').value,lang:S.lang}).then(function(r){if(r.verify){S.view='verify';S.msg=null;render();}else loggedIn(r);},fail);}
+function doVerify(){call('verify',{email:S.email,code:$('cd').value}).then(loggedIn,fail);}
+function doResend(){call('resend',{email:S.email,lang:S.lang}).then(function(){S.msg=['ok',t('codeSent',{e:S.email})];render();},fail);}
+function doForgot(){S.email=$('em').value.trim();call('forgot',{email:S.email,lang:S.lang}).then(function(){S.view='reset';S.msg=null;render();},fail);}
+function doReset(){call('reset',{email:S.email,code:$('cd').value,password:$('pw').value}).then(loggedIn,fail);}
+
+/* ============ 主畫面 ============ */
+function loadDash(){call('dashboard').then(function(d){S.d=d;render();},function(e){if(e!=='login'){S.d=S.d||{err:e};render();toast(terr(e));}});}
+function tab(x){S.tab=x;if(x==='paper'){S.pl=null;if(!S.vipCfg)call('subInfo',{},true).then(function(r){S.vip=r;S.vipCfg={f:r.paperFree,m:r.paperMember};},function(){});}if(x==='vip')S.vip=null;render();window.scrollTo(0,0);}
+function refresh(){call('refresh').then(function(d){S.d=d;render();toast(t('refreshed'));},function(e){toast(terr(e));});}
+function logout(){call('logout',{},true).catch(function(){});logoutLocal();}
+
+function renderApp(){
+  var d=S.d,h='<div class="top"><h1>📈 台股記帳 TW Stock Ledger</h1><button onclick="refresh()" title="refresh">⟳</button>'+langBtn()+'<button onclick="logout()">'+t('logout')+'</button></div><div class="wrap">';
+  if(!d){h+='<div class="empty">…</div>';}
+  else if(d.err){h+='<div class="msg err">'+esc(terr(d.err))+'</div><button class="btn ghost" onclick="loadDash()">⟳</button>';}
+  else h+=({home:vHome,hold:vHold,add:vAdd,rec:vRec,div:vDiv,paper:vPaper,vip:vVip}[S.tab])();
+  h+='</div><div class="nav">'+[['home','📊','tHome'],['hold','💼','tHold'],['add','➕','tAdd'],['rec','🧾','tRec'],['div','💰','tDiv'],['paper','🎮','tPaper'],['vip','⭐','tVip']].map(function(x){
+    return '<button class="'+(S.tab===x[0]?'on':'')+'" onclick="tab(\''+x[0]+'\')"><b>'+x[1]+'</b>'+t(x[2])+'</button>';}).join('')+'</div>';
+  return h;
+}
+function nm(c){return (S.d.names&&S.d.names[c])||c;}
+function colorMap(yearly){var m={},i=0;var codes={};Object.keys(yearly).forEach(function(y){Object.keys(yearly[y]).forEach(function(c){codes[c]=(codes[c]||0)+yearly[y][c];});});
+  Object.keys(codes).sort(function(a,b){return codes[b]-codes[a];}).forEach(function(c){m[c]=COLORS[i++%COLORS.length];});return m;}
+
+function vHome(){
+  var d=S.d,T=d.totals;
+  if(!d.trades.length)return '<div class="card empty">'+t('noData')+'</div>';
+  var st=function(l,v,s,c){return '<div class="stat"><div class="l">'+l+'</div><div class="v '+(c||'')+'">'+v+'</div>'+(s?'<div class="s '+(c||'')+'">'+s+'</div>':'')+'</div>';};
+  var h='<div class="grid">'+
+    st(t('mv'),money(T.value))+st(t('cost'),money(T.cost))+
+    st(t('unreal'),pm(T.unreal),T.cost?pct(T.unreal/T.cost*100):'',cls(T.unreal))+
+    st(t('real'),pm(T.realized),'',cls(T.realized))+
+    st(t('divs'),money(T.divs))+st(t('divYear'),money(T.divYear))+
+    st(t('div12'),money(T.div12))+st(t('yld'),fmt(T.yield,2)+'%')+
+    st(t('totalRet'),pm(T.totalReturn),T.cost?pct(T.totalReturn/T.cost*100):'',cls(T.totalReturn))+'</div>';
+  h+='<div class="card" style="margin-top:12px"><h2>'+t('yearly')+'</h2>'+yearlyChart(d.yearly,nm)+'</div>';
+  return h;
+}
+function yearlyChart(yearly,nmf){
+  var h='',ys=Object.keys(yearly).sort();
+  if(!ys.length)return '<div class="empty">—</div>';
+  var d={yearly:yearly},nm=nmf;
+  {
+    var cm=colorMap(yearly),tot={},mx=0;ys.forEach(function(y){tot[y]=0;for(var c in d.yearly[y])tot[y]+=d.yearly[y][c];mx=Math.max(mx,tot[y]);});
+    h+='<div class="chart">'+ys.map(function(y){
+      var bars=Object.keys(d.yearly[y]).map(function(c){return '<i style="height:'+(mx?d.yearly[y][c]/mx*150:0)+'px;background:'+cm[c]+'" title="'+esc(c+' '+nm(c))+': '+fmt(d.yearly[y][c])+'"></i>';}).join('');
+      return '<div class="col"><div class="t">'+fmt(tot[y])+'</div><div class="bar">'+bars+'</div><div class="y">'+y+'</div></div>';}).join('')+'</div>';
+    h+='<div class="legend">'+Object.keys(cm).map(function(c){return '<span><i style="background:'+cm[c]+'"></i>'+esc(c+' '+nm(c))+'</span>';}).join('')+'</div>';
+    h+='<table style="margin-top:12px"><tr><th>'+t('year')+'</th><th>'+t('stock')+'</th><th>'+t('total')+'</th></tr>'+ys.slice().reverse().map(function(y){
+      var det=Object.keys(d.yearly[y]).sort(function(a,b){return d.yearly[y][b]-d.yearly[y][a];}).map(function(c){return esc(nm(c))+' '+fmt(d.yearly[y][c]);}).join('<br>');
+      return '<tr><td>'+y+'</td><td class="sm mu">'+det+'</td><td class="b">'+money(tot[y])+'</td></tr>';}).join('')+'</table>';
+  }
+  return h;
+}
+
+function holdItem(x,closed){
+  return '<div class="it"><div><div class="b">'+esc(x.code)+' '+esc(x.name)+(x.market?'<span class="tag">'+esc(x.market)+'</span>':'')+'</div>'+
+    (closed?'':'<div class="sm mu">'+shs(x.shares)+'</div><div class="sm mu">'+t('avg')+' '+px(x.avg)+' · '+t('price')+' '+px(x.price)+(x.priceDate?' ('+x.priceDate.slice(5)+')':'')+'</div>')+
+    (x.divs?'<div class="sm mu">'+t('divs')+' '+money(x.divs)+'</div>':'')+'</div>'+
+    '<div class="r">'+(closed?'<div class="sm mu">'+t('real')+'</div><div class="b '+cls(x.realized)+'">'+pm(x.realized)+'</div>':
+    '<div class="b">'+money(x.value)+'</div><div class="'+cls(x.unreal)+'">'+pm(x.unreal)+'</div><div class="sm '+cls(x.unreal)+'">'+pct(x.unrealPct)+'</div>'+
+    (x.realized?'<div class="sm mu">'+t('real')+' <span class="'+cls(x.realized)+'">'+pm(x.realized)+'</span></div>':''))+'</div></div>';
+}
+function vHold(){
+  var hs=S.d.holdings,open=hs.filter(function(x){return x.shares>0;}),cl=hs.filter(function(x){return x.shares<=0;});
+  if(!hs.length)return '<div class="card empty">'+t('noData')+'</div>';
+  var h='<div class="card"><h2>'+t('tHold')+' ('+open.length+')</h2><div class="list">'+(open.length?open.map(function(x){return holdItem(x);}).join(''):'<div class="empty">—</div>')+'</div></div>';
+  if(cl.length)h+='<div class="card"><h2>'+t('closed')+'</h2><div class="list">'+cl.map(function(x){return holdItem(x,true);}).join('')+'</div></div>';
+  return h;
+}
+
+/* ---------- 記一筆 ---------- */
+function vAdd(){
+  var f=S.form,isB=f.type!=='sell';
+  if(!f.date)f.date=S.d.today;
+  var h='<div class="card">'+(S.msg?'<div class="msg '+S.msg[0]+'">'+esc(S.msg[1])+'</div>':'')+
+   '<div class="seg"><button class="'+(isB?'on buy':'')+'" onclick="setType(\'buy\')">'+t('buy')+'</button><button class="'+(!isB?'on sell':'')+'" onclick="setType(\'sell\')">'+t('sell')+'</button></div>'+
+   '<label>'+t('stock')+'</label><div class="dd"><input id="sq" autocomplete="off" placeholder="'+t('stockPh')+'" value="'+esc(f.code?f.code+' '+(f.name||''):'')+'" oninput="sqIn(this.value)" onfocus="this.select()"><div id="ddl" class="ddl" style="display:none"></div></div>'+
+   (f.code&&f.lastPrice?'<div class="hint">'+t('price')+' '+px(f.lastPrice)+(f.priceDate?' ('+f.priceDate+')':'')+'</div>':'')+
+   '<div class="row"><div><label>'+t('date')+'</label><input id="fd" type="date" max="'+S.d.today+'" value="'+esc(f.date)+'" onchange="S.form.date=this.value"></div>'+
+   '<div><label>'+t('tprice')+'</label><input id="fp" type="number" inputmode="decimal" step="0.01" min="0" value="'+esc(f.price||'')+'" oninput="S.form.price=this.value;calc()"></div></div>'+
+   '<label>'+t('qty')+'</label><input id="fq" type="number" inputmode="numeric" step="1" min="1" value="'+esc(f.qty||'')+'" oninput="S.form.qty=this.value;calc()">'+
+   '<div class="chips">'+[1000,2000,5000,10000].map(function(n){return '<button onclick="setQty('+n+')">'+t('lotsLbl',{n:n/1000})+'</button>';}).join('')+'</div>'+
+   '<div class="hint">'+t('qtyHint')+'</div>'+
+   '<div class="row"><div><label>'+t('fee')+'</label><input id="ff" type="number" inputmode="decimal" min="0" value="'+esc(f.fee!=null?f.fee:'')+'" oninput="S.form.fee=this.value;S.form.feeEdited=1;calc(1)"></div>'+
+   (isB?'':'<div><label>'+t('tax')+'</label><input id="ft" type="number" inputmode="decimal" min="0" value="'+esc(f.tax!=null?f.tax:'')+'" oninput="S.form.tax=this.value;S.form.taxEdited=1;calc(1)"></div>')+'</div>'+
+   '<div class="hint">'+t('feeAuto')+'</div>'+
+   '<label>'+t('note')+'</label><input id="fn" maxlength="100" value="'+esc(f.note||'')+'" oninput="S.form.note=this.value">'+
+   '<div id="est" class="msg" style="background:#f3f4f6"></div>'+
+   '<button class="btn" style="background:'+(isB?'var(--up)':'var(--dn)')+'" onclick="saveTrade()">'+t('save')+' · '+(isB?t('buy'):t('sell'))+'</button></div>';
+  setTimeout(function(){calc();},0);
+  return h;
+}
+function setType(x){S.form.type=x;S.form.taxEdited=0;S.msg=null;render();}
+function setQty(n){S.form.qty=n;$('fq').value=n;calc();}
+var sqT;
+function sqIn(v){
+  S.form.code='';S.form.name='';clearTimeout(sqT);var box=$('ddl');
+  if(!v.trim()){box.style.display='none';return;}
+  sqT=setTimeout(function(){call('search',{q:v.trim()},true).then(function(r){
+    if(!r.length){box.innerHTML='<div class="mu">—</div>';box.style.display='block';return;}
+    box.innerHTML=r.map(function(s,i){return '<div onclick="pick('+i+')"><b>'+esc(s.code)+'</b> '+esc(s.name)+' <span class="tag">'+esc(s.market)+'</span><span class="sm mu" style="float:right">'+(s.price?px(s.price):'')+'</span></div>';}).join('');
+    box.style.display='block';S._sr=r;},function(){});},250);
+}
+function pick(i){if(S.tab==='paper')return ppick(i);var s=S._sr[i],f=S.form;f.code=s.code;f.name=s.name;f.lastPrice=s.price;f.priceDate=s.priceDate;if(!f.price&&s.price)f.price=s.price;f.taxEdited=0;f.feeEdited=0;render();}
+function calc(manual){
+  var f=S.form,c=S.d.fee,p=+$('fp').value||0,q=+$('fq').value||0,amt=p*q,isB=f.type!=='sell';
+  if(!manual){
+    if(!f.feeEdited){var fee=amt?Math.max(q<1000?c.fee_min_odd:c.fee_min,Math.floor(amt*c.fee_rate*c.fee_discount)):0;f.fee=fee;var ff=$('ff');if(ff)ff.value=amt?fee:'';}
+    if(!isB&&!f.taxEdited){var etf=/^00/.test(f.code||'');var tax=Math.floor(amt*(etf?c.tax_etf:c.tax_stock));f.tax=tax;var ft=$('ft');if(ft)ft.value=amt?tax:'';}
+  }
+  var fee2=+($('ff')&&$('ff').value)||0,tax2=isB?0:(+($('ft')&&$('ft').value)||0);
+  var e=$('est');if(!e)return;
+  if(!amt){e.style.display='none';return;}
+  e.style.display='block';
+  e.innerHTML=t('est')+'：'+money(amt,amt%1?2:0)+(isB?' + '+fmt(fee2)+' = <b>'+t('pay')+' '+money(amt+fee2)+'</b>':' − '+fmt(fee2)+' − '+fmt(tax2)+' = <b>'+t('recv')+' '+money(amt-fee2-tax2)+'</b>')+
+    (q%1000?' <span class="tag">'+t('oddLbl')+'</span>':'');
+}
+function saveTrade(){
+  var f=S.form;if(!f.code){S.msg=['err',t('unknownStock')];render();return;}
+  var p={type:f.type,code:f.code,date:$('fd').value,price:$('fp').value,qty:$('fq').value,fee:$('ff').value||0,tax:$('ft')?$('ft').value||0:0,note:$('fn').value};
+  call('addTrade',p).then(function(d){S.d=d;S.form={type:f.type,date:p.date};S.msg=['ok',t('saved')+'：'+(f.type==='buy'?t('buy'):t('sell'))+' '+f.code+' '+f.name+' '+fmt(p.qty)+' '+t('sh')];render();},
+    function(e){S.msg=['err',terr(e)];render();});
+}
+
+/* ---------- 紀錄 ---------- */
+function vRec(){
+  var tr=S.d.trades;if(!tr.length)return '<div class="card empty">'+t('noData')+'</div>';
+  return '<div class="card"><div style="display:flex;align-items:center;margin-bottom:10px"><h2 style="margin:0;flex:1">'+t('tRec')+' ('+tr.length+')</h2>'+csvBtn('real')+'</div><div class="list">'+tr.map(function(x){
+    var amt=x.price*x.qty,net=x.type==='buy'?amt+x.fee:amt-x.fee-x.tax;
+    return '<div class="it"><div><div><span class="tag '+x.type+'" style="margin:0 6px 0 0">'+(x.type==='buy'?t('buy'):t('sell'))+'</span><b>'+esc(x.code)+' '+esc(nm(x.code))+'</b></div>'+
+      '<div class="sm mu">'+x.date+' · '+fmt(x.qty)+' '+t('sh')+' @ '+px(x.price)+'</div>'+
+      '<div class="sm mu">'+t('fee')+' '+fmt(x.fee)+(x.type==='sell'?' · '+t('tax')+' '+fmt(x.tax):'')+(x.note?' · '+esc(x.note):'')+'</div></div>'+
+      '<div class="r"><div class="b">'+money(net)+'</div><button class="link" style="color:#b91c1c;font-size:13px;margin-top:6px" onclick="delTrade(\''+x.id+'\')">'+t('del')+'</button></div></div>';}).join('')+'</div></div>';
+}
+function delTrade(id){if(!confirm(t('delQ')))return;call('deleteTrade',{id:id}).then(function(d){S.d=d;render();toast(t('deleted'));},function(e){toast(terr(e));});}
+
+/* ---------- 股利 ---------- */
+function vDiv(){
+  var d=S.d,h='';
+  if(d.upcoming&&d.upcoming.length)h+='<div class="card"><h2>'+t('upcoming')+'</h2><div class="list">'+d.upcoming.map(divItem).join('')+'</div></div>';
+  h+='<div class="card"><label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--tx)"><input type="checkbox" style="width:auto" '+(d.user.remind?'checked ':'')+(d.member?'':'disabled ')+'onchange="setRemind(this.checked)">'+t('remind')+'</label>'+
+    (d.member?'':'<div class="hint">⭐ '+t('memberOnlyHint')+' · <button class="link sm" onclick="tab(\'vip\')">'+t('vip')+'</button></div>')+'</div>';
+  h+='<div class="card"><h2>'+t('tDiv')+' · '+money(d.totals.divs)+'</h2><p class="hint" style="margin-top:-4px">'+t('divNote')+'</p><div class="list">'+
+    (d.records.length?d.records.map(divItem).join(''):'<div class="empty">—</div>')+'</div></div>';
+  return h;
+}
+function divItem(r){
+  return '<div class="it"><div><div class="b">'+esc(r.code)+' '+esc(nm(r.code))+'</div><div class="sm mu">'+t('exDate')+' '+r.exDate+' · '+t('held')+' '+fmt(r.shares)+' '+t('sh')+'</div>'+
+    '<div class="sm mu">'+(r.cash?t('perShare')+' '+fmt(r.cash,4).replace(/0+$/,'').replace(/\.$/,''):'')+(r.addShares?' · '+t('stockDiv')+' +'+fmt(r.addShares)+' '+t('sh'):'')+'</div></div>'+
+    '<div class="r b">'+(r.amount?money(r.amount):'')+'</div></div>';
+}
+
+/* ---------- 共用 ---------- */
+function setRemind(on){call('setRemind',{on:on}).then(function(){S.d.user.remind=on;toast(t('saved'));},function(e){toast(terr(e));render();});}
+function csvBtn(kind){
+  if(!S.d.member)return '<button class="link sm" onclick="tab(\'vip\')">🔒 '+t('csv')+'</button>';
+  return '<button class="btn ghost" style="width:auto;padding:6px 10px;font-size:13px" onclick="exportCsv(\''+kind+'\')">'+t('csv')+'</button>';
+}
+function exportCsv(kind){
+  var rows=kind==='paper'?S.pd.trades:S.d.trades,names=kind==='paper'?S.pd.names:S.d.names;
+  var k=['date','type','code','name','price','qty','fee','tax','note'];
+  var s='\ufeff'+k.join(',')+'\n'+rows.map(function(r){var o=Object.assign({},r,{name:names[r.code]||''});return k.map(function(x){return '"'+String(o[x]==null?'':o[x]).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=(kind==='paper'?'paper':'trades')+'-'+S.d.today+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ---------- 模擬交易 ---------- */
+S.pf={type:'buy'};
+function loadPaper(id){
+  call('paperList',{},true).then(function(r){S.pl=r;var acc=r.accounts;if(!acc.length){S.pid=null;S.pd=null;render();return;}
+    if(!id||!acc.some(function(a){return a.id===id;}))id=(S.pid&&acc.some(function(a){return a.id===S.pid;}))?S.pid:acc[0].id;openAcc(id);},function(e){toast(terr(e));});
+}
+function openAcc(id){S.pid=id;call('paperDetail',{id:id}).then(function(d){S.pd=d;render();},function(e){toast(terr(e));});}
+function vPaper(){
+  if(!S.pl){loadPaper();return '<div class="empty">…</div>';}
+  var pl=S.pl,h='<div class="card"><h2>🎮 '+t('paper')+'</h2><p class="hint" style="margin-top:-4px">'+t('paperIntro')+'</p>';
+  if(pl.accounts.length)h+='<div class="seg" style="flex-wrap:wrap">'+pl.accounts.map(function(a){return '<button class="'+(a.id===S.pid?'on':'')+'" onclick="openAcc(\''+a.id+'\')">'+esc(a.name)+'<br><span class="sm '+cls(a.ret)+'">'+pct(a.ret)+'</span></button>';}).join('')+'</div>';
+  if(pl.accounts.length<pl.limit)h+='<div class="row" style="margin-top:10px"><input id="pn" placeholder="'+t('accName')+'" maxlength="30"><button class="btn ghost" style="flex:0 0 auto;width:auto" onclick="newAcc()">'+t('newAcc')+'</button></div>';
+  h+='<div class="hint">'+t('paperLimit',{f:S.vipCfg?S.vipCfg.f:1,m:S.vipCfg?S.vipCfg.m:5})+(S.d.member?'':' · <button class="link sm" onclick="tab(\'vip\')">'+t('vip')+'</button>')+'</div></div>';
+  var d=S.pd;if(!d||!pl.accounts.length)return h+lbCard();
+  var A=d.account,st=function(l,v,s,c){return '<div class="stat"><div class="l">'+l+'</div><div class="v '+(c||'')+'">'+v+'</div>'+(s?'<div class="s '+(c||'')+'">'+s+'</div>':'')+'</div>';};
+  h+='<div class="grid">'+st(t('totalAsset'),money(A.total),pct(A.ret),cls(A.ret))+st(t('cashLbl'),money(A.cash))+st(t('holdVal'),money(d.totals.value))+
+    st(t('unreal'),pm(d.totals.unreal),'',cls(d.totals.unreal))+st(t('real'),pm(d.totals.realized),'',cls(d.totals.realized))+st(t('divs'),money(d.totals.divs))+'</div>';
+  var T=S.d.totals,rr=T.cost?T.totalReturn/T.cost*100:null;
+  h+='<div class="card" style="margin-top:12px"><h2>'+t('vsReal')+'</h2><div class="list"><div class="it"><div>'+t('paperRet')+'</div><div class="b '+cls(A.ret)+'">'+pct(A.ret)+'</div></div>'+
+    '<div class="it"><div>'+t('realRet')+'</div><div class="b '+cls(rr)+'">'+(rr==null?'—':pct(rr))+'</div></div></div></div>';
+  // 下單
+  var f=S.pf,isB=f.type!=='sell';
+  h+='<div class="card"><h2>'+t('order')+'</h2><div class="seg"><button class="'+(isB?'on buy':'')+'" onclick="S.pf.type=\'buy\';render()">'+t('buy')+'</button><button class="'+(!isB?'on sell':'')+'" onclick="S.pf.type=\'sell\';render()">'+t('sell')+'</button></div>'+
+   '<label>'+t('stock')+'</label><div class="dd"><input id="sq" autocomplete="off" placeholder="'+t('stockPh')+'" value="'+esc(f.code?f.code+' '+(f.name||''):'')+'" oninput="S.pf.code=\'\';S.pf.q=null;sqIn(this.value)" onfocus="this.select()"><div id="ddl" class="ddl" style="display:none"></div></div>'+
+   '<label>'+t('qty')+'</label><input id="pq" type="number" inputmode="numeric" min="1" step="1" value="'+esc(f.qty||'')+'" oninput="S.pf.qty=this.value;pcalc()">'+
+   '<div class="chips">'+[1000,2000,5000,10000].map(function(n){return '<button onclick="S.pf.qty='+n+';$(\'pq\').value='+n+';pcalc()">'+t('lotsLbl',{n:n/1000})+'</button>';}).join('')+'</div>'+
+   (f.code?'<div class="row" style="margin-top:10px"><div class="sm" id="pqt">'+(f.q?t('quote')+' <b>'+px(f.q.price)+'</b> <span class="mu">('+esc(f.q.time)+')</span>':'')+'</div><button class="btn ghost" style="flex:0 0 auto;width:auto;padding:6px 10px" onclick="pquote()">⟳ '+t('getQuote')+'</button></div>':'')+
+   '<div id="pest" class="msg" style="background:#f3f4f6;display:none"></div><button class="btn" style="background:'+(isB?'var(--up)':'var(--dn)')+'" onclick="porder()">'+t('order')+' · '+(isB?t('buy'):t('sell'))+'</button>'+
+   '<p class="hint">'+t('delayNote')+'</p></div>';
+  setTimeout(pcalc,0);
+  var open=d.holdings.filter(function(x){return x.shares>0;});
+  if(open.length)h+='<div class="card"><h2>'+t('tHold')+' ('+open.length+')</h2><div class="list">'+open.map(function(x){return holdItem(x);}).join('')+'</div></div>';
+  if(Object.keys(d.yearly).length)h+='<div class="card"><h2>'+t('yearly')+'</h2>'+yearlyChart(d.yearly,function(c){return d.names[c]||c;})+'</div>';
+  if(d.upcoming.length)h+='<div class="card"><h2>'+t('upcoming')+'</h2><div class="list">'+d.upcoming.map(function(r){return divItemN(r,d.names);}).join('')+'</div></div>';
+  if(d.records.length)h+='<div class="card"><h2>'+t('tDiv')+' · '+money(d.totals.divs)+'</h2><div class="list">'+d.records.map(function(r){return divItemN(r,d.names);}).join('')+'</div></div>';
+  if(d.trades.length)h+='<div class="card"><div style="display:flex;align-items:center;margin-bottom:10px"><h2 style="margin:0;flex:1">'+t('tRec')+' ('+d.trades.length+')</h2>'+csvBtn('paper')+'</div><div class="list">'+d.trades.map(function(x){
+    var amt=x.price*x.qty,net=x.type==='buy'?amt+x.fee:amt-x.fee-x.tax;
+    return '<div class="it"><div><div><span class="tag '+x.type+'" style="margin:0 6px 0 0">'+(x.type==='buy'?t('buy'):t('sell'))+'</span><b>'+esc(x.code)+' '+esc(d.names[x.code]||'')+'</b></div><div class="sm mu">'+esc(x.created)+' · '+fmt(x.qty)+' '+t('sh')+' @ '+px(x.price)+'</div></div><div class="r b">'+money(net)+'</div></div>';}).join('')+'</div></div>';
+  h+=lbCard();
+  h+='<div class="card"><div class="sm mu">'+t('initLbl')+' '+money(A.initial)+' · '+esc(A.created)+'</div><button class="btn red" style="margin-top:10px" onclick="delAcc()">'+t('delAcc')+'</button></div>';
+  return h;
+}
+function divItemN(r,names){var o=S.d.names;S.d.names=names;var h=divItem(r);S.d.names=o;return h;}
+function lbCard(){
+  var h='<div class="card"><h2>🏆 '+t('lb')+'</h2><p class="hint" style="margin-top:-4px">'+t('lbNote')+'</p>';
+  if(!S.lb)return h+'<button class="btn ghost" onclick="loadLb()">'+t('showLb')+'</button></div>';
+  if(S.lb.myRanks.length)h+='<p class="b">'+t('myRank')+'：'+S.lb.myRanks.map(function(n){return t('rank',{n:n});}).join('、')+' / '+S.lb.total+'</p>';
+  return h+'<table><tr><th>#</th><th style="text-align:left"></th><th>'+t('retLbl')+'</th><th>'+t('since')+'</th></tr>'+S.lb.top.map(function(r){
+    return '<tr style="'+(r.mine?'background:#eff4ff':'')+'"><td>'+r.rank+'</td><td style="text-align:left">'+esc(r.who)+'</td><td class="b '+cls(r.ret)+'">'+pct(r.ret)+'</td><td class="mu">'+esc(r.since)+'</td></tr>';}).join('')+'</table></div>';
+}
+function loadLb(){call('leaderboard').then(function(r){S.lb=r;render();},function(e){toast(terr(e));});}
+function newAcc(){call('paperCreate',{name:$('pn').value}).then(function(r){S.pl=r;var a=r.accounts[r.accounts.length-1];openAcc(a.id);},function(e){toast(terr(e));});}
+function delAcc(){if(!confirm(t('delAccQ')))return;call('paperDelete',{id:S.pid}).then(function(r){S.pl=r;S.pd=null;S.pid=null;loadPaper();},function(e){toast(terr(e));});}
+function ppick(i){var s=S._sr[i];S.pf.code=s.code;S.pf.name=s.name;S.pf.q=null;render();pquote();}
+function pquote(){if(!S.pf.code)return;call('quote',{code:S.pf.code}).then(function(q){S.pf.q=q;render();},function(e){toast(terr(e));});}
+function pcalc(){
+  var e=$('pest');if(!e)return;var f=S.pf,c=S.d.fee,q=+(($('pq')||{}).value)||0;
+  if(!f.q||!q){e.style.display='none';return;}
+  var amt=f.q.price*q,fee=Math.max(q<1000?c.fee_min_odd:c.fee_min,Math.floor(amt*c.fee_rate*c.fee_discount)),isB=f.type!=='sell';
+  var tax=isB?0:Math.floor(amt*(/^00/.test(f.code)?c.tax_etf:c.tax_stock));
+  e.style.display='block';
+  e.innerHTML=t('est')+'：'+money(amt,amt%1?2:0)+(isB?' + '+fmt(fee)+' = <b>'+t('pay')+' '+money(amt+fee)+'</b>':' − '+fmt(fee)+' − '+fmt(tax)+' = <b>'+t('recv')+' '+money(amt-fee-tax)+'</b>')+
+    ' <span class="mu sm">('+t('cashLbl')+' '+money(S.pd.account.cash)+')</span>';
+}
+function porder(){
+  var f=S.pf,q=$('pq').value;if(!f.code){toast(t('unknownStock'));return;}
+  call('paperTrade',{id:S.pid,type:f.type,code:f.code,qty:q}).then(function(d){S.pd=d;S.lb=null;
+    S.pl.accounts.forEach(function(a){if(a.id===d.account.id){a.ret=d.account.ret;}});
+    toast(t('placed')+'：'+(f.type==='buy'?t('buy'):t('sell'))+' '+f.code+' '+fmt(q)+' '+t('sh')+' @ '+px(d.trades[0].price));S.pf={type:f.type};render();},function(e){toast(terr(e));});
+}
+
+/* ---------- 會員 ---------- */
+function vVip(){
+  if(!S.vip){call('subInfo',{},true).then(function(r){S.vip=r;S.vipCfg={f:r.paperFree,m:r.paperMember};render();},function(e){toast(terr(e));});return '<div class="empty">…</div>';}
+  var v=S.vip,pl=S.vipPlan||'year';
+  var h='<div class="card"><h2>'+t('vip')+'</h2><div class="msg '+(v.until?'ok':'')+'" style="'+(v.until?'':'background:#f3f4f6')+'">'+(v.until?'⭐ '+t('memberUntil',{d:v.until}):t('freeUser'))+'</div>'+
+    '<b>'+t('benefits')+'</b><ul style="margin:6px 0 0;padding-left:20px;line-height:1.8"><li>'+t('b1',{m:v.paperMember})+'</li><li>'+t('b2')+'</li><li>'+t('b3')+'</li></ul></div>';
+  h+='<div class="card"><h2>'+(v.until?t('renew'):t('plan'))+'</h2><div class="seg"><button class="'+(pl==='month'?'on':'')+'" onclick="S.vipPlan=\'month\';render()">'+t('monthly')+'<br><span class="sm">NT$'+fmt(v.priceMonth)+' '+t('perMonth')+'</span></button>'+
+    '<button class="'+(pl==='year'?'on':'')+'" onclick="S.vipPlan=\'year\';render()">'+t('yearly2')+'<br><span class="sm">NT$'+fmt(v.priceYear)+' '+t('perYear')+'</span></button></div>';
+  if(!v.payInfo.trim())h+='<div class="msg" style="background:#fef3c7;color:#92400e">'+t('noPayInfo')+'</div>';
+  else h+='<label>'+t('payHow')+'</label><div style="white-space:pre-wrap;background:#f9fafb;border:1px solid var(--bd);border-radius:10px;padding:10px">'+esc(v.payInfo)+'</div>'+
+    '<label>'+t('payRef')+'</label><input id="vr" maxlength="80"><label>'+t('note')+'</label><input id="vn" maxlength="200">'+
+    '<div style="margin-top:12px"><button class="btn" onclick="subPay()">'+t('submitPay')+'</button></div>';
+  h+='</div>';
+  if(v.history.length)h+='<div class="card"><h2>'+t('history')+'</h2><div class="list">'+v.history.map(function(x){
+    return '<div class="it"><div><div class="b">'+(x.plan==='year'?t('yearly2'):x.plan==='month'?t('monthly'):'⭐')+(x.amount?' · NT$'+fmt(x.amount):'')+'</div><div class="sm mu">'+esc(x.created)+(x.ref&&x.ref!=='manual'?' · '+esc(x.ref):'')+'</div>'+
+      (x.start?'<div class="sm mu">'+x.start+' ~ '+x.end+'</div>':'')+'</div><div class="r"><span class="tag">'+t(x.status)+'</span></div></div>';}).join('')+'</div></div>';
+  return h+'<p class="hint" style="text-align:center">'+t('disclaimer')+'</p>';
+}
+function subPay(){call('subSubmit',{plan:S.vipPlan||'year',ref:$('vr').value,note:$('vn').value}).then(function(r){S.vip=r;render();toast(t('submitted'));},function(e){toast(terr(e));});}
+
+/* ============ render ============ */
+function render(){
+  document.documentElement.lang=S.lang==='zh'?'zh-Hant':'en';
+  $('app').innerHTML=S.token?renderApp():renderAuth();
+}
+if(S.token){render();loadDash();}else render();
+</script>
+</body>
+</html>
