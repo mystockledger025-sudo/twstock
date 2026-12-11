@@ -42,6 +42,10 @@ input:focus,select:focus{outline:2px solid #bfdbfe;border-color:#93c5fd}
 .list .it>div:first-child{min-width:0;flex:1}.list .it>.r{flex:none;max-width:50%}.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lots{font-size:11px;color:#9ca3af}
 .nav button b{display:block}.nav button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ycard td,.ycard th{padding:6px 4px}
+.po-m{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.po-m div{background:#f6f7fb;border-radius:10px;padding:9px 11px}.po-m span{display:block;font-size:12px;color:var(--mu)}.po-m b{font-size:18px}
+.po-s{font-size:13px;color:var(--mu);margin:12px 0 0}.po-r{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #f0f1f4}.po-r .dt{width:44px;text-align:center;font-size:11px;color:var(--mu);line-height:1.2;flex:none}.po-r .dt b{display:block;font-size:15px;color:var(--tx)}.po-r .nm{flex:1;min-width:0}.po-r .nm small{display:block;font-size:12px;color:var(--mu)}.po-r .am{flex:none;text-align:right;font-weight:700}
+.po-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:80px;margin-top:8px}.po-bars i{display:block;border-radius:3px 3px 0 0;background:#f59e0b}.po-bars i.z{background:#e5e7eb}.po-ml{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:11px;color:var(--mu);text-align:center}
+.po-lock{position:relative}.po-lock .blur{filter:blur(4px);pointer-events:none;user-select:none}.po-lock .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:600}
 .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#eef0f4;color:var(--mu);margin-left:4px}
 .tag.buy{background:#fde8e8;color:var(--up)}.tag.sell{background:#e2f5ea;color:var(--dn)}
 .dd{position:relative}
@@ -101,7 +105,7 @@ zh:{
  vip:'⭐ 會員', member:'會員', memberUntil:'會員有效至 {d}', freeUser:'目前是免費用戶', benefits:'會員功能', b1:'最多 {m} 個模擬帳戶', b2:'匯出 Excel 報表（含股利報稅統計、已實現損益、個股匯總）', b3:'除權息 Email 提醒（3 天前）',
  plan:'方案', monthly:'月費', yearly2:'年費', perMonth:'/ 月', perYear:'/ 年', payHow:'付款方式', payRef:'付款參考資料（轉帳末 5 碼 / 交易編號）', submitPay:'我已付款，送出審核',
  submitted:'已送出，管理員確認後會開通', history:'付款紀錄', pending:'審核中', approved:'已開通', rejected:'未通過', revoked:'已撤銷', noPayInfo:'管理員尚未設定付款方式，請稍後再試。',
- csv:'⬇ 匯出 Excel 報表', xlFallback:'Excel 元件載入失敗，已改為下載 CSV', ydiv:'年度股利', ydivN:'次數', nhiTag:'≥2萬 扣補充保費 2.11%', y94:'超過 94.1 萬：8.5% 抵減已達上限 8 萬，可試算 28% 分開計稅', memberOnlyHint:'會員功能', remind:'除權息前 3 天 Email 提醒我', renew:'續費（會接在目前到期日之後）', disclaimer:'本網站為記帳與模擬工具，不提供任何投資建議。'
+ csv:'⬇ 匯出 Excel 報表', po:'股利派發', poSoon:'即將入帳', poYear:'今年已入帳', poNext:'即將派發', poWait:'待公布發放日', poPaid:'今年已入帳（按發放月份）', poNone:'目前沒有已公布的股利', poNote:'只列公司已公布的股利，沒有預估。發放日來自公開資訊觀測站與證交所，每天 18:00 更新；金額為稅前。', poLock:'升級會員，查看股利發放日與入帳月曆', poUp:'升級會員', tAnn:'已公布', tWait:'待公布', tPaid:'已入帳', payDate:'發放日', payWait:'發放日待公布', mon:'月', xlFallback:'Excel 元件載入失敗，已改為下載 CSV', ydiv:'年度股利', ydivN:'次數', nhiTag:'≥2萬 扣補充保費 2.11%', y94:'超過 94.1 萬：8.5% 抵減已達上限 8 萬，可試算 28% 分開計稅', memberOnlyHint:'會員功能', remind:'除權息前 3 天 Email 提醒我', renew:'續費（會接在目前到期日之後）', disclaimer:'本網站為記帳與模擬工具，不提供任何投資建議。'
 },
 en:{
  site:'TW Stock Ledger', tagline:'Log trades, track holdings and yearly dividends', email:'Email', pw:'Password', pw8:'Password (min 8 chars)', name:'Nickname (optional)',
@@ -126,7 +130,7 @@ en:{
  vip:'⭐ Membership', member:'Member', memberUntil:'Member until {d}', freeUser:'You are on the free plan', benefits:'Member features', b1:'Up to {m} paper accounts', b2:'Excel report (dividend tax summary, realized P/L, per-stock totals)', b3:'Email reminder 3 days before ex-dates',
  plan:'Plan', monthly:'Monthly', yearly2:'Yearly', perMonth:'/ month', perYear:'/ year', payHow:'How to pay', payRef:'Payment reference (last 5 digits / transaction ID)', submitPay:'I have paid — submit',
  submitted:'Submitted. Membership starts once the admin confirms.', history:'Payment history', pending:'Pending', approved:'Active', rejected:'Rejected', revoked:'Revoked', noPayInfo:'Payment details are not set up yet. Please try later.',
- csv:'⬇ Export Excel report', xlFallback:'Could not load the Excel library, downloaded a CSV instead', ydiv:'Dividends by year', ydivN:'Payments', nhiTag:'≥20k: 2.11% NHI premium', y94:'Over NT$941k: the 8.5% credit is capped at NT$80k; compare the 28% separate rate', nTHold:'Hold', nTDiv:'Divs', nTVip:'VIP', memberOnlyHint:'Members only', remind:'Email me 3 days before ex-dates', renew:'Renew (adds after your current expiry)', disclaimer:'This site is a record-keeping and simulation tool and gives no investment advice.'
+ csv:'⬇ Export Excel report', po:'Dividend payouts', poSoon:'Coming in', poYear:'Received this year', poNext:'Upcoming payments', poWait:'Payment date not announced yet', poPaid:'Received this year (by payment month)', poNone:'No announced dividends right now', poNote:'Only dividends the company has announced, no estimates. Payment dates come from MOPS and TWSE and update daily at 18:00; amounts are before tax.', poLock:'Upgrade to see payment dates and your payout calendar', poUp:'Upgrade', tAnn:'Announced', tWait:'Pending', tPaid:'Received', payDate:'Paid on', payWait:'Payment date pending', mon:'', xlFallback:'Could not load the Excel library, downloaded a CSV instead', ydiv:'Dividends by year', ydivN:'Payments', nhiTag:'≥20k: 2.11% NHI premium', y94:'Over NT$941k: the 8.5% credit is capped at NT$80k; compare the 28% separate rate', nTHold:'Hold', nTDiv:'Divs', nTVip:'VIP', memberOnlyHint:'Members only', remind:'Email me 3 days before ex-dates', renew:'Renew (adds after your current expiry)', disclaimer:'This site is a record-keeping and simulation tool and gives no investment advice.'
 }};
 var ERR = {
 zh:{badEmail:'電子郵件格式不正確',pwShort:'密碼至少 8 位',exists:'此電郵已註冊，請直接登入',badLogin:'電郵或密碼錯誤',disabled:'此帳號已被停用',
@@ -249,8 +253,28 @@ function vHome(){
     st(t('divs'),money(T.divs))+st(t('divYear'),money(T.divYear))+
     st(t('div12'),money(T.div12))+st(t('yld'),fmt(T.yield,2)+'%')+
     st(t('totalRet'),pm(T.totalReturn),T.cost?pct(T.totalReturn/T.cost*100):'',cls(T.totalReturn))+'</div>';
+  h+=payoutCard(d);
   h+='<div class="card" style="margin-top:12px"><h2>'+t('yearly')+'</h2>'+yearlyChart(d.yearly,nm)+'</div>';
   return h;
+}
+function payoutCard(d){
+  var td=d.today,yr=td.slice(0,4),since=(Number(yr)-1)+td.slice(4);
+  var all=(d.records||[]).concat(d.upcoming||[]).filter(function(r){return r.amount>0;});
+  var soon=all.filter(function(r){return r.payDate&&r.payDate>=td;}).sort(function(a,b){return a.payDate<b.payDate?-1:1;});
+  var wait=all.filter(function(r){return !r.payDate&&r.exDate>=since;}).sort(function(a,b){return a.exDate<b.exDate?-1:1;});
+  var paid=all.filter(function(r){return r.payDate&&r.payDate<td&&r.payDate.slice(0,4)===yr;}).sort(function(a,b){return a.payDate<b.payDate?1:-1;});
+  var sum=function(a){return a.reduce(function(s,r){return s+r.amount;},0);};
+  var row=function(r,tag,cl){var p=r.payDate,dt=p?'<b>'+p.slice(8)+'</b>'+Number(p.slice(5,7))+t('mon'):'<b>—</b>';
+    return '<div class="po-r"><div class="dt">'+dt+'</div><div class="nm"><div class="ell"><b>'+esc(nm(r.code))+'</b> <span class="tag'+(cl?' '+cl:'')+'">'+tag+'</span></div><small class="ell">'+esc(r.code)+' · '+fmt(r.cash,4).replace(/0+$/,'').replace(/\.$/,'')+' × '+fmt(r.shares)+'</small></div><div class="am'+(p?'':' mu')+'">'+money(r.amount)+'</div></div>';};
+  var m=[0,0,0,0,0,0,0,0,0,0,0,0];paid.forEach(function(r){m[Number(r.payDate.slice(5,7))-1]+=r.amount;});var mx=Math.max.apply(null,m)||1;
+  var h='<div class="card" style="margin-top:12px"><h2>💰 '+t('po')+'</h2><div class="po-m"><div><span>'+t('poSoon')+'</span><b>'+money(sum(soon))+'</b></div><div><span>'+t('poYear')+'</span><b>'+money(sum(paid))+'</b></div></div>';
+  if(soon.length)h+='<div class="po-s">'+t('poNext')+'</div>'+soon.map(function(r){return row(r,t('tAnn'));}).join('');
+  if(wait.length)h+='<div class="po-s">'+t('poWait')+'</div>'+wait.map(function(r){return row(r,t('tWait'));}).join('');
+  if(paid.length)h+='<div class="po-s">'+t('poPaid')+'</div><div class="po-bars">'+m.map(function(v,i){return '<i'+(v?'':' class="z"')+' style="height:'+(v?Math.max(4,Math.round(v/mx*100))+'%':'3px')+'" title="'+(i+1)+' · '+money(v)+'"></i>';}).join('')+'</div><div class="po-ml">'+m.map(function(v,i){return '<span>'+(i+1)+'</span>';}).join('')+'</div>'+paid.map(function(r){return row(r,t('tPaid'));}).join('');
+  if(!soon.length&&!wait.length&&!paid.length)h+='<div class="empty">'+t('poNone')+'</div>';
+  h+='<p class="hint">'+t('poNote')+'</p></div>';
+  if(d.member)return h;
+  return '<div class="po-lock"><div class="blur">'+h+'</div><div class="ov">🔒 '+t('poLock')+'<button class="btn" style="width:auto;padding:8px 18px" onclick="tab(\'vip\')">'+t('poUp')+'</button></div></div>';
 }
 function yearlyChart(yearly,nmf){
   var h='',ys=Object.keys(yearly).sort();
@@ -369,7 +393,7 @@ function yDivCard(recs){
 }
 function divItem(r){
   return '<div class="it"><div><div class="b">'+esc(r.code)+' '+esc(nm(r.code))+'</div><div class="sm mu">'+t('exDate')+' '+r.exDate+' · '+t('held')+' '+fmt(r.shares)+' '+t('sh')+'</div>'+
-    '<div class="sm mu">'+(r.cash?t('perShare')+' '+fmt(r.cash,4).replace(/0+$/,'').replace(/\.$/,''):'')+(r.addShares?' · '+t('stockDiv')+' +'+fmt(r.addShares)+' '+t('sh'):'')+'</div></div>'+
+    '<div class="sm mu">'+(r.cash?t('perShare')+' '+fmt(r.cash,4).replace(/0+$/,'').replace(/\.$/,''):'')+(r.addShares?' · '+t('stockDiv')+' +'+fmt(r.addShares)+' '+t('sh'):'')+'</div>'+(r.amount?'<div class="sm" style="color:'+(r.payDate?'#b45309':'var(--mu)')+'">'+(r.payDate?t('payDate')+' '+r.payDate:t('payWait'))+'</div>':'')+'</div>'+
     '<div class="r"><div class="b">'+(r.amount?money(r.amount):'')+'</div>'+(r.amount>=20000?'<div class="tag" style="margin:4px 0 0">'+t('nhiTag')+'</div>':'')+'</div></div>';
 }
 
@@ -446,9 +470,9 @@ function reportSheets(){
   s2.push([L2('總計','Total'),'','',gt[0],gt[1],gt[2]]);
   sh.push({name:L2('股利所得（年度）','Dividends by year'),rows:s2,head:true,fmt:[null,null,null,'n','m','n'],widths:[16,8,16,10,16,20]});
   /* 3 股利明細 */
-  var s3=[[L2('年份','Year'),L2('除息日','Ex-date'),L2('代號','Code'),L2('名稱','Name'),L2('每股現金股利','Cash per share'),L2('持股','Shares held'),L2('現金股利','Cash dividend'),L2('配股（股）','Stock dividend (shares)'),L2('補充保費估算','NHI premium est.')]];
-  recs.forEach(function(r){s3.push([ych(r.exDate),r.exDate,r.code,N(r.code),r.cash||0,r.shares,r.amount||0,r.addShares||0,nhi(r.amount||0)]);});
-  sh.push({name:L2('股利明細','Dividend details'),rows:s3,head:true,fmt:[null,null,null,null,'px','n','m','n','m'],widths:[8,12,8,16,14,12,14,20,16]});
+  var s3=[[L2('年份','Year'),L2('除息日','Ex-date'),L2('代號','Code'),L2('名稱','Name'),L2('每股現金股利','Cash per share'),L2('持股','Shares held'),L2('現金股利','Cash dividend'),L2('配股（股）','Stock dividend (shares)'),L2('補充保費估算','NHI premium est.'),L2('現金股利發放日','Payment date')]];
+  recs.forEach(function(r){s3.push([ych(r.exDate),r.exDate,r.code,N(r.code),r.cash||0,r.shares,r.amount||0,r.addShares||0,nhi(r.amount||0),r.payDate||'']);});
+  sh.push({name:L2('股利明細','Dividend details'),rows:s3,head:true,fmt:[null,null,null,null,'px','n','m','n','m',null],widths:[8,12,8,16,14,12,14,20,16,14]});
   /* 4 已實現損益 */
   var s4=[[L2('年份','Year'),L2('賣出日','Sell date'),L2('代號','Code'),L2('名稱','Name'),L2('股數','Shares'),L2('賣出價','Sell price'),L2('賣出淨得（扣費稅）','Net proceeds'),L2('手續費','Fee'),L2('證交稅','Tax'),L2('平均成本','Avg cost'),L2('成本','Cost'),L2('已實現損益','Realized P/L'),L2('報酬率','Return')]],rt=[0,0,0,0,0];
   ys.forEach(function(y){var es=rl.filter(function(e){return ych(e.date)===y;});if(!es.length)return;var st=[0,0,0,0,0];

@@ -53,7 +53,7 @@ zh:{admin:'後台',pw:'後台密碼',login:'登入',logout:'登出',ov:'總覽',
  top:'熱門持股（持有人數）',holders:'持有人數',email:'電郵',name:'暱稱',created:'註冊時間',last:'最後登入',status:'狀態',hold:'持股數',cost:'成本',value:'市值',divs:'累計股利',
  act:'操作',disable:'停用',enable:'啟用',detail:'明細',search:'搜尋…',csv:'下載 CSV',type:'買賣',code:'代號',date:'日期',price:'價格',qty:'股數',fee:'手續費',tax:'證交稅',note:'備註',
  buy:'買進',sell:'賣出',updAll:'一鍵更新全部股價與股利',updOne:'更新',market:'市場',priceDate:'股價日期',divUpd:'股利更新',divCnt:'股利筆數',exDate:'除權息日',cash:'現金股利/股',
- ratio:'配股比例（每股配幾股）',src:'來源',ignored:'忽略',ignore:'忽略',unignore:'恢復',edit:'修改',add:'新增 / 修正一筆',save:'儲存',saved:'已儲存',close:'關閉',
+ ratio:'配股比例（每股配幾股）',payDate:'現金股利發放日',paySync:'發放日自動同步',paySyncNow:'立即同步',payLast:'最近同步',payNever:'還沒有同步過',payHelp:'系統每天 18:00 自動從公開資訊觀測站（股票）與證交所（ETF）抓「現金股利發放日」，只補有人持有、還沒有發放日的股利。抓不到的可以在下面表單手動填，手動填的不會被覆蓋。',payRes:'檢查 {c} 筆、補上 {f} 筆',payFail:'沒抓到：',src:'來源',ignored:'忽略',ignore:'忽略',unignore:'恢復',edit:'修改',add:'新增 / 修正一筆',save:'儲存',saved:'已儲存',close:'關閉',
  site:'網站名稱（中文）',siteEn:'網站名稱（英文）',payInfoEn:'付款說明（英文版，留空則英文用戶看到中文版）',verify:'註冊需電郵驗證碼',yes:'是',no:'否',feeRate:'手續費率',feeDisc:'手續費折扣（例 0.6 = 6 折）',feeMin:'整股最低手續費',feeMinOdd:'零股最低手續費',
  taxStock:'證交稅（股票）',taxEtf:'證交稅（ETF）',chgPw:'修改後台密碼',oldPw:'目前密碼',newPw:'新密碼（至少 8 位）',mustChange:'你還在用首次密碼，請到「設定」修改。',
  confirmUpd:'更新全部可能需要 1～3 分鐘，確定？',updDone:'已更新：{s} 檔股票清單，{h} 檔持股的股利',shares:'持股',avg:'均價',pl:'損益',realized:'已實現',
@@ -68,7 +68,7 @@ en:{admin:'Admin',pw:'Admin password',login:'Log in',logout:'Log out',ov:'Overvi
  top:'Most held (holders)',holders:'Holders',email:'Email',name:'Name',created:'Created',last:'Last login',status:'Status',hold:'Holdings',cost:'Cost',value:'Value',divs:'Dividends',
  act:'Action',disable:'Disable',enable:'Enable',detail:'Detail',search:'Search…',csv:'Download CSV',type:'Type',code:'Code',date:'Date',price:'Price',qty:'Shares',fee:'Fee',tax:'Tax',note:'Note',
  buy:'Buy',sell:'Sell',updAll:'Update all prices & dividends',updOne:'Update',market:'Market',priceDate:'Price date',divUpd:'Div. updated',divCnt:'Div. rows',exDate:'Ex-date',cash:'Cash / share',
- ratio:'Stock ratio (new shares per share)',src:'Source',ignored:'Ignored',ignore:'Ignore',unignore:'Restore',edit:'Edit',add:'Add / fix a record',save:'Save',saved:'Saved',close:'Close',
+ ratio:'Stock ratio (new shares per share)',payDate:'Cash payment date',paySync:'Payment-date auto sync',paySyncNow:'Sync now',payLast:'Last sync',payNever:'Never synced',payHelp:'Every day at 18:00 the system reads cash payment dates from MOPS (stocks) and TWSE (ETFs), only for held dividends that have no date yet. Fill any it misses in the form below; manual entries are never overwritten.',payRes:'checked {c}, filled {f}',payFail:'Not found: ',src:'Source',ignored:'Ignored',ignore:'Ignore',unignore:'Restore',edit:'Edit',add:'Add / fix a record',save:'Save',saved:'Saved',close:'Close',
  site:'Site name (Chinese)',siteEn:'Site name (English)',payInfoEn:'Payment instructions in English (blank = English users see the Chinese version)',verify:'Email code required on sign-up',yes:'Yes',no:'No',feeRate:'Fee rate',feeDisc:'Fee discount (0.6 = 40% off)',feeMin:'Min fee (board lot)',feeMinOdd:'Min fee (odd lot)',
  taxStock:'Tax (stocks)',taxEtf:'Tax (ETF)',chgPw:'Change admin password',oldPw:'Current password',newPw:'New password (min 8)',mustChange:'You are still using the initial password — change it in Settings.',
  confirmUpd:'Updating everything may take 1–3 minutes. Continue?',updDone:'Updated: {s} stocks listed, dividends for {h} held stocks',shares:'Shares',avg:'Avg',pl:'P/L',realized:'Realized',
@@ -176,24 +176,31 @@ function vStocks(d){
   var h='<div class="card"><div class="tools"><button class="btn" onclick="updAll()">⟳ '+t('updAll')+'</button>'+sbox()+'</div><table><tr>'+th('code',t('code'))+th('name',t('name'))+th('market',t('market'))+th('price',t('price'),1)+th('priceDate',t('priceDate'))+th('divUpdated',t('divUpd'))+th('divCount',t('divCnt'),1)+'<th>'+t('act')+'</th></tr>'+
    srt(filt(d,['code','name'])).map(function(x){return '<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.market)+'</td><td class="n">'+fmt(x.price,2)+'</td><td>'+esc(x.priceDate)+'</td><td class="mu">'+esc(x.divUpdated)+'</td><td class="n">'+x.divCount+'</td>'+
    '<td><button class="btn g s" onclick="showDiv(\''+esc(x.code)+'\')">'+t('stocks').split(/ & |與/)[1]+'</button> <button class="btn g s" onclick="updOne(\''+esc(x.code)+'\')">'+t('updOne')+'</button></td></tr>';}).join('')+'</table></div>';
+  h+='<div class="card" id="paybox">'+payBox()+'</div>';
   h+='<div class="card" id="divbox">'+divBox()+'</div>';
+  if(!A.pay)api('payStatus').then(function(r){A.pay=r;var b=$('paybox');if(b)b.innerHTML=payBox();},function(){});
   return h;
 }
 function updAll(){if(!confirm(t('confirmUpd')))return;api('updateAll').then(function(r){var m=['ok',t('updDone',{s:r.stocks,h:r.held})];tab('stocks');A.msg=m;},oops);}
 function updOne(c){api('updateOne',{code:c}).then(function(){var k=A.code;tab('stocks');if(k)showDiv(k);},oops);}
+function payBox(){
+  var p=A.pay||{},r={};try{r=JSON.parse(p.result||'{}');}catch(e){}
+  return '<h2>'+t('paySync')+' <button class="btn s" onclick="paySync()">'+t('paySyncNow')+'</button></h2><p class="mu">'+t('payHelp')+'</p><div>'+t('payLast')+'：'+(p.last?esc(p.last)+(r.checked!=null?' · '+t('payRes',{c:r.checked,f:r.filled}):'')+(r.failed&&r.failed.length?'<div class="mu">'+t('payFail')+esc(r.failed.join(', '))+'</div>':''):t('payNever'))+'</div>';
+}
+function paySync(){api('syncPayDates').then(function(){api('payStatus').then(function(s){A.pay=s;$('paybox').innerHTML=payBox();if(A.code)showDiv(A.code);});},oops);}
 function showDiv(c){A.code=c;api('dividends',{code:c}).then(function(r){A.divs=r;$('divbox').innerHTML=divBox();$('divbox').scrollIntoView();},oops);}
 function divBox(){
   var h='<h2>'+t('stocks')+(A.code?' · '+esc(A.code):'')+'</h2><p class="mu">'+t('divHint')+'</p>'+
    '<div class="tools"><div><label>'+t('code')+'</label><input id="dc" value="'+esc(A.code)+'" style="width:90px"></div><div><label>'+t('exDate')+'</label><input id="dd" type="date"></div>'+
    '<div><label>'+t('cash')+'</label><input id="dv" type="number" step="0.0001" style="width:120px"></div><div><label>'+t('ratio')+'</label><input id="dr" type="number" step="0.0001" style="width:150px"></div>'+
-   '<div><label>'+t('note')+'</label><input id="dn"></div><input type="hidden" id="drow"><div><label>&nbsp;</label><button class="btn" onclick="saveDiv()">'+t('save')+'</button></div></div>';
+   '<div><label>'+t('payDate')+'</label><input id="dp" type="date"></div><div><label>'+t('note')+'</label><input id="dn"></div><input type="hidden" id="drow"><div><label>&nbsp;</label><button class="btn" onclick="saveDiv()">'+t('save')+'</button></div></div>';
   if(!A.code||!A.divs)return h+'<p class="mu">'+t('pick')+'</p>';
-  return h+'<table><tr><th>'+t('exDate')+'</th><th class="n">'+t('cash')+'</th><th class="n">'+t('ratio')+'</th><th>'+t('src')+'</th><th>'+t('note')+'</th><th>'+t('act')+'</th></tr>'+
-   A.divs.map(function(x,i){return '<tr style="'+(x.ignored?'opacity:.45;text-decoration:line-through':'')+'"><td>'+x.exDate+'</td><td class="n">'+x.cash+'</td><td class="n">'+(x.ratio||'')+'</td><td>'+esc(x.source)+'</td><td>'+esc(x.note)+'</td>'+
+  return h+'<table><tr><th>'+t('exDate')+'</th><th class="n">'+t('cash')+'</th><th class="n">'+t('ratio')+'</th><th>'+t('payDate')+'</th><th>'+t('src')+'</th><th>'+t('note')+'</th><th>'+t('act')+'</th></tr>'+
+   A.divs.map(function(x,i){return '<tr style="'+(x.ignored?'opacity:.45;text-decoration:line-through':'')+'"><td>'+x.exDate+'</td><td class="n">'+x.cash+'</td><td class="n">'+(x.ratio||'')+'</td><td>'+esc(x.payDate||'')+(x.paySrc==='manual'?' ✎':'')+'</td><td>'+esc(x.source)+'</td><td>'+esc(x.note)+'</td>'+
    '<td><button class="btn g s" onclick="editDiv('+i+')">'+t('edit')+'</button> <button class="btn '+(x.ignored?'g':'r')+' s" onclick="ignDiv('+x.row+','+(!x.ignored)+')">'+(x.ignored?t('unignore'):t('ignore'))+'</button></td></tr>';}).join('')+'</table>';
 }
-function editDiv(i){var x=A.divs[i];$('dc').value=x.code;$('dd').value=x.exDate;$('dv').value=x.cash;$('dr').value=x.ratio||'';$('dn').value=x.note;$('drow').value=x.row;$('dc').scrollIntoView();}
-function saveDiv(){var c=$('dc').value.trim().toUpperCase();api('saveDividend',{row:$('drow').value,code:c,exDate:$('dd').value,cash:$('dv').value,ratio:$('dr').value,note:$('dn').value}).then(function(){showDiv(c);},oops);}
+function editDiv(i){var x=A.divs[i];$('dc').value=x.code;$('dd').value=x.exDate;$('dv').value=x.cash;$('dr').value=x.ratio||'';$('dp').value=x.payDate||'';$('dn').value=x.note;$('drow').value=x.row;$('dc').scrollIntoView();}
+function saveDiv(){var c=$('dc').value.trim().toUpperCase();api('saveDividend',{row:$('drow').value,code:c,exDate:$('dd').value,cash:$('dv').value,ratio:$('dr').value,payDate:$('dp').value,note:$('dn').value}).then(function(){showDiv(c);},oops);}
 function ignDiv(row,ig){api('ignoreDividend',{row:row,ignored:ig}).then(function(){showDiv(A.code);},oops);}
 function vSet(d){
   function f(k,l,tp){return '<label>'+l+'</label><input id="s_'+k+'" type="'+(tp||'text')+'" value="'+esc(d[k])+'" style="width:100%">';}
