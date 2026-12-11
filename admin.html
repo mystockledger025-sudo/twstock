@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>台股記帳 TW Stock Ledger - Admin</title>
+<title>台股記帳 - Admin</title>
 <style>
 :root{--bg:#f4f5f8;--tx:#1c2230;--mu:#6b7280;--bd:#e5e7eb;--pri:#1d4ed8;--up:#d62828;--dn:#12924a}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",Segoe UI,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
@@ -54,7 +54,7 @@ zh:{admin:'後台',pw:'後台密碼',login:'登入',logout:'登出',ov:'總覽',
  act:'操作',disable:'停用',enable:'啟用',detail:'明細',search:'搜尋…',csv:'下載 CSV',type:'買賣',code:'代號',date:'日期',price:'價格',qty:'股數',fee:'手續費',tax:'證交稅',note:'備註',
  buy:'買進',sell:'賣出',updAll:'一鍵更新全部股價與股利',updOne:'更新',market:'市場',priceDate:'股價日期',divUpd:'股利更新',divCnt:'股利筆數',exDate:'除權息日',cash:'現金股利/股',
  ratio:'配股比例（每股配幾股）',src:'來源',ignored:'忽略',ignore:'忽略',unignore:'恢復',edit:'修改',add:'新增 / 修正一筆',save:'儲存',saved:'已儲存',close:'關閉',
- site:'網站名稱',verify:'註冊需電郵驗證碼',yes:'是',no:'否',feeRate:'手續費率',feeDisc:'手續費折扣（例 0.6 = 6 折）',feeMin:'整股最低手續費',feeMinOdd:'零股最低手續費',
+ site:'網站名稱（中文）',siteEn:'網站名稱（英文）',payInfoEn:'付款說明（英文版，留空則英文用戶看到中文版）',verify:'註冊需電郵驗證碼',yes:'是',no:'否',feeRate:'手續費率',feeDisc:'手續費折扣（例 0.6 = 6 折）',feeMin:'整股最低手續費',feeMinOdd:'零股最低手續費',
  taxStock:'證交稅（股票）',taxEtf:'證交稅（ETF）',chgPw:'修改後台密碼',oldPw:'目前密碼',newPw:'新密碼（至少 8 位）',mustChange:'你還在用首次密碼，請到「設定」修改。',
  confirmUpd:'更新全部可能需要 1～3 分鐘，確定？',updDone:'已更新：{s} 檔股票清單，{h} 檔持股的股利',shares:'持股',avg:'均價',pl:'損益',realized:'已實現',
  subs:'會員',members:'有效會員',pendingSubs:'待審核付款',paperAcc:'模擬帳戶',paperTr:'模擬交易筆數',memberUntil:'會員到期',paperBest:'模擬最佳報酬',
@@ -69,7 +69,7 @@ en:{admin:'Admin',pw:'Admin password',login:'Log in',logout:'Log out',ov:'Overvi
  act:'Action',disable:'Disable',enable:'Enable',detail:'Detail',search:'Search…',csv:'Download CSV',type:'Type',code:'Code',date:'Date',price:'Price',qty:'Shares',fee:'Fee',tax:'Tax',note:'Note',
  buy:'Buy',sell:'Sell',updAll:'Update all prices & dividends',updOne:'Update',market:'Market',priceDate:'Price date',divUpd:'Div. updated',divCnt:'Div. rows',exDate:'Ex-date',cash:'Cash / share',
  ratio:'Stock ratio (new shares per share)',src:'Source',ignored:'Ignored',ignore:'Ignore',unignore:'Restore',edit:'Edit',add:'Add / fix a record',save:'Save',saved:'Saved',close:'Close',
- site:'Site name',verify:'Email code required on sign-up',yes:'Yes',no:'No',feeRate:'Fee rate',feeDisc:'Fee discount (0.6 = 40% off)',feeMin:'Min fee (board lot)',feeMinOdd:'Min fee (odd lot)',
+ site:'Site name (Chinese)',siteEn:'Site name (English)',payInfoEn:'Payment instructions in English (blank = English users see the Chinese version)',verify:'Email code required on sign-up',yes:'Yes',no:'No',feeRate:'Fee rate',feeDisc:'Fee discount (0.6 = 40% off)',feeMin:'Min fee (board lot)',feeMinOdd:'Min fee (odd lot)',
  taxStock:'Tax (stocks)',taxEtf:'Tax (ETF)',chgPw:'Change admin password',oldPw:'Current password',newPw:'New password (min 8)',mustChange:'You are still using the initial password — change it in Settings.',
  confirmUpd:'Updating everything may take 1–3 minutes. Continue?',updDone:'Updated: {s} stocks listed, dividends for {h} held stocks',shares:'Shares',avg:'Avg',pl:'P/L',realized:'Realized',
  subs:'Members',members:'Active members',pendingSubs:'Pending payments',paperAcc:'Paper accounts',paperTr:'Paper trades',memberUntil:'Member until',paperBest:'Best paper return',
@@ -97,17 +97,19 @@ function run(fn,args){load(true);return new Promise(function(res,rej){rpc(fn,arg
 function api(a,p){return run('adminApi',[a,p||{},A.token]);}
 function oops(e){A.msg=['err',terr(e)];render();}
 
-function doLogin(){run('adminLogin',[$('pw').value]).then(function(d){A.token=d.token;ss('tw_adm',d.token);A.msg=null;tab('ov');},oops);}
+function doLogin(){run('adminLogin',[$('pw').value]).then(function(d){if(d.siteName)ASITE.zh=d.siteName;if(d.siteNameEn)ASITE.en=d.siteNameEn;A.token=d.token;ss('tw_adm',d.token);A.msg=null;tab('ov');},oops);}
 function logout(){A.token=null;ss('tw_adm',null);A.data={};render();}
+var ASITE={zh:'台股記帳',en:'TW Stock Ledger'};
+function admSite(){var z=ASITE.zh.charAt(0)==='<'?'':ASITE.zh,e=ASITE.en.charAt(0)==='<'?'':ASITE.en;return A.lang==='en'?(e||'TW Stock Ledger'):(z||'台股記帳');}
 function setLang(){A.lang=A.lang==='zh'?'en':'zh';try{localStorage.setItem('tw_lang',A.lang);}catch(e){}render();}
 function tab(x){A.tab=x;A.q='';A.sort=null;A.msg=null;var m={ov:'overview',users:'users',subs:'subs',trades:'trades',stocks:'stocks',settings:'getSettings'}[x];
   render();api(m).then(function(d){A.data[x]=d;render();},oops);}
 
-function render(){
-  if(!A.token){$('app').innerHTML='<div class="login"><div class="card"><h2>🔐 台股記帳 TW Stock Ledger · '+t('admin')+'</h2>'+(A.msg?'<div class="msg err">'+esc(A.msg[1])+'</div>':'')+
+function render(){document.title=admSite()+' - Admin';
+  if(!A.token){$('app').innerHTML='<div class="login"><div class="card"><h2>🔐 '+esc(admSite())+' · '+t('admin')+'</h2>'+(A.msg?'<div class="msg err">'+esc(A.msg[1])+'</div>':'')+
     '<label>'+t('pw')+'</label><input id="pw" type="password" style="width:100%" onkeydown="if(event.key===\'Enter\')doLogin()"><div style="margin-top:12px"><button class="btn" style="width:100%" onclick="doLogin()">'+t('login')+'</button></div>'+
     '<div style="margin-top:10px;text-align:right"><a class="lk" onclick="setLang()">'+(A.lang==='zh'?'English':'中文')+'</a></div></div></div>';return;}
-  var h='<div class="top"><h1>台股記帳 TW Stock Ledger · '+t('admin')+'</h1>'+['ov','users','subs','trades','stocks','settings'].map(function(x){return '<button class="'+(A.tab===x?'on':'')+'" onclick="tab(\''+x+'\')">'+t(x)+'</button>';}).join('')+
+  var h='<div class="top"><h1>'+esc(admSite())+' · '+t('admin')+'</h1>'+['ov','users','subs','trades','stocks','settings'].map(function(x){return '<button class="'+(A.tab===x?'on':'')+'" onclick="tab(\''+x+'\')">'+t(x)+'</button>';}).join('')+
     '<span class="sp"></span><button onclick="setLang()">'+(A.lang==='zh'?'EN':'中文')+'</button><button onclick="logout()">'+t('logout')+'</button></div><div class="wrap">';
   if(A.msg)h+='<div class="msg '+A.msg[0]+'">'+esc(A.msg[1])+'</div>';
   var d=A.data[A.tab];
@@ -195,17 +197,17 @@ function saveDiv(){var c=$('dc').value.trim().toUpperCase();api('saveDividend',{
 function ignDiv(row,ig){api('ignoreDividend',{row:row,ignored:ig}).then(function(){showDiv(A.code);},oops);}
 function vSet(d){
   function f(k,l,tp){return '<label>'+l+'</label><input id="s_'+k+'" type="'+(tp||'text')+'" value="'+esc(d[k])+'" style="width:100%">';}
-  return '<div class="card" style="max-width:520px"><h2>'+t('settings')+'</h2>'+f('site_name',t('site'))+
+  return '<div class="card" style="max-width:520px"><h2>'+t('settings')+'</h2>'+f('site_name',t('site'))+f('site_name_en',t('siteEn'))+
    '<label>'+t('verify')+'</label><select id="s_email_verify"><option value="1"'+(d.email_verify==='1'?' selected':'')+'>'+t('yes')+'</option><option value="0"'+(d.email_verify!=='1'?' selected':'')+'>'+t('no')+'</option></select>'+
    f('price_month',t('priceMonth'),'number')+f('price_year',t('priceYear'),'number')+
-   '<label>'+t('payInfo')+'</label><textarea id="s_pay_info" rows="5" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px">'+esc(d.pay_info)+'</textarea>'+
+   '<label>'+t('payInfo')+'</label><textarea id="s_pay_info" rows="5" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px">'+esc(d.pay_info)+'</textarea>'+'<label>'+t('payInfoEn')+'</label><textarea id="s_pay_info_en" rows="5" style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px">'+esc(d.pay_info_en||'')+'</textarea>'+
    f('paper_cash',t('paperCash'),'number')+f('paper_free',t('paperFree'),'number')+f('paper_member',t('paperMember'),'number')+
    f('fee_rate',t('feeRate'),'number')+f('fee_discount',t('feeDisc'),'number')+f('fee_min',t('feeMin'),'number')+f('fee_min_odd',t('feeMinOdd'),'number')+f('tax_stock',t('taxStock'),'number')+f('tax_etf',t('taxEtf'),'number')+
    '<p class="mu">'+t('mail')+'：'+d.mailQuota+'</p><button class="btn" onclick="saveSet()">'+t('save')+'</button></div>'+
    '<div class="card" style="max-width:520px"><h2>'+t('chgPw')+'</h2><label>'+t('oldPw')+'</label><input id="op" type="password" style="width:100%"><label>'+t('newPw')+'</label><input id="np" type="password" style="width:100%">'+
    '<div style="margin-top:12px"><button class="btn" onclick="chgPw()">'+t('save')+'</button></div></div>';
 }
-function saveSet(){var p={};['site_name','email_verify','price_month','price_year','pay_info','paper_cash','paper_free','paper_member','fee_rate','fee_discount','fee_min','fee_min_odd','tax_stock','tax_etf'].forEach(function(k){p[k]=$('s_'+k).value;});
+function saveSet(){var p={};['site_name','site_name_en','email_verify','price_month','price_year','pay_info','pay_info_en','paper_cash','paper_free','paper_member','fee_rate','fee_discount','fee_min','fee_min_odd','tax_stock','tax_etf'].forEach(function(k){p[k]=$('s_'+k).value;});
   api('saveSettings',p).then(function(){A.msg=['ok',t('saved')];tab('settings');A.msg=['ok',t('saved')];},oops);}
 function chgPw(){api('changePw',{oldPw:$('op').value,newPw:$('np').value}).then(function(){A.msg=['ok',t('saved')];render();},oops);}
 if(A.token)tab('ov');else render();
