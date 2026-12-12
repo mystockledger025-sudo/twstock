@@ -3,6 +3,11 @@
 <head>
 
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1e46">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="台股記帳">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>台股記帳</title>
 <style>
@@ -14,6 +19,14 @@ button,input,select,textarea{font:inherit}
 .top{position:sticky;top:0;z-index:5;background:#0f1e46;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
 .top h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+.menu-bg{position:fixed;inset:0;z-index:20}.menu{position:fixed;right:12px;top:52px;background:#fff;color:var(--tx);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:6px;min-width:220px;max-width:calc(100vw - 24px);z-index:21}
+.menu .who{padding:10px 12px;font-size:12.5px;color:var(--mu);border-bottom:1px solid var(--bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu .who b{display:block;color:var(--tx);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.menu button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:none;cursor:pointer;color:var(--tx)}.menu button:hover{background:var(--pri2)}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}.modal{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow:auto}.modal h2{margin:0 0 10px}
+.inst{border:1.5px solid #c7d2fe}.inst-row{display:flex;gap:12px;align-items:center}.inst-ic{width:44px;height:44px;flex:none;border-radius:10px;background:#0f1e46;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}.inst-btns{display:flex;gap:8px;margin-top:12px}.inst-btns .btn{width:auto;flex:1}
+.steps{margin:6px 0 0;padding-left:20px}.steps li{margin:6px 0;line-height:1.5}
+.bonus{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:6px;font-size:12.5px;color:var(--mu)}
+.rq{margin-bottom:8px}.it .r .link{font-size:13px;margin-top:6px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h2{font-size:15px;margin:0 0 10px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -105,7 +118,7 @@ zh:{
  vip:'⭐ 會員', member:'會員', memberUntil:'會員有效至 {d}', freeUser:'目前是免費用戶', benefits:'會員功能', b1:'最多 {m} 個模擬帳戶', b2:'匯出 Excel 報表（含股利報稅統計、已實現損益、個股匯總）', b3:'除權息 Email 提醒（3 天前）',
  plan:'方案', monthly:'月費', yearly2:'年費', perMonth:'/ 月', perYear:'/ 年', payHow:'付款方式', payRef:'付款參考資料（轉帳末 5 碼 / 交易編號）', submitPay:'我已付款，送出審核',
  submitted:'已送出，管理員確認後會開通', history:'付款紀錄', pending:'審核中', approved:'已開通', rejected:'未通過', revoked:'已撤銷', noPayInfo:'管理員尚未設定付款方式，請稍後再試。',
- csv:'⬇ 匯出 Excel 報表', po:'股利派發', poSoon:'即將入帳', poYear:'今年已入帳', poNext:'即將派發', poWait:'待公布發放日', poPaid:'今年已入帳（按發放月份）', poNone:'目前沒有已公布的股利', poNote:'只列公司已公布的股利，沒有預估。發放日來自公開資訊觀測站與證交所，每天 18:00 更新；金額為稅前。', poLock:'升級會員，查看股利發放日與入帳月曆', poUp:'升級會員', tAnn:'已公布', tWait:'待公布', tPaid:'已入帳', payDate:'發放日', payWait:'發放日待公布', mon:'月', xlFallback:'Excel 元件載入失敗，已改為下載 CSV', ydiv:'年度股利', ydivN:'次數', nhiTag:'≥2萬 扣補充保費 2.11%', y94:'超過 94.1 萬：8.5% 抵減已達上限 8 萬，可試算 28% 分開計稅', memberOnlyHint:'會員功能', remind:'除權息前 3 天 Email 提醒我', renew:'續費（會接在目前到期日之後）', disclaimer:'本網站為記帳與模擬工具，不提供任何投資建議。'
+ csv:'⬇ 匯出 Excel 報表', menu:'選單', me:'目前登入', chgPw:'修改密碼', oldPw:'目前密碼', newPw8:'新密碼（至少 8 位）', pwChanged:'密碼已更新', cancel:'取消', edit:'修改', editTrade:'修改交易', saveEdit:'儲存修改', searchRec:'搜尋代號、名稱或備註', bonusBtn:'配股 / 股票股利', bonusHint:'免費配到的股票：價格填 0，平均成本會自動攤低。系統已自動計算除權配股，只有自動沒算到時才需要手動加。', bonusNote:'配股', instMenu:'安裝到手機 / 電腦', instT:'把台股記帳安裝到手機或電腦', instS:'裝好後從主畫面或桌面一按就開，全螢幕、不用找網址。', instBtn:'安裝 App', instLater:'稍後', instDone:'已安裝，可以從主畫面或桌面打開。', instIos:'iPhone / iPad（Safari）', instIos1:'用 Safari 打開本網站', instIos2:'點下方的「分享」按鈕（方框加向上箭頭）', instIos3:'選「加入主畫面」，再按「新增」', instAnd:'Android（Chrome）', instAnd1:'點右上角「⋮」', instAnd2:'選「安裝應用程式」或「加到主畫面」', instPc:'電腦（Chrome / Edge）', instPc1:'點網址列右邊的「安裝」圖示（螢幕加向下箭頭），或右上角「⋮」→「投放、儲存及分享」→「安裝網頁應用程式」', instPc2:'安裝後桌面和開始選單會出現圖示，可以像一般程式一樣打開', instGas:'請用正式網址打開本網站，才能安裝成 App：', po:'股利派發', poSoon:'即將入帳', poYear:'今年已入帳', poNext:'即將派發', poWait:'待公布發放日', poPaid:'今年已入帳（按發放月份）', poNone:'目前沒有已公布的股利', poNote:'只列公司已公布的股利，沒有預估。發放日來自公開資訊觀測站與證交所，每天 18:00 更新；金額為稅前。', poLock:'升級會員，查看股利發放日與入帳月曆', poUp:'升級會員', tAnn:'已公布', tWait:'待公布', tPaid:'已入帳', payDate:'發放日', payWait:'發放日待公布', mon:'月', xlFallback:'Excel 元件載入失敗，已改為下載 CSV', ydiv:'年度股利', ydivN:'次數', nhiTag:'≥2萬 扣補充保費 2.11%', y94:'超過 94.1 萬：8.5% 抵減已達上限 8 萬，可試算 28% 分開計稅', memberOnlyHint:'會員功能', remind:'除權息前 3 天 Email 提醒我', renew:'續費（會接在目前到期日之後）', disclaimer:'本網站為記帳與模擬工具，不提供任何投資建議。'
 },
 en:{
  site:'TW Stock Ledger', tagline:'Log trades, track holdings and yearly dividends', email:'Email', pw:'Password', pw8:'Password (min 8 chars)', name:'Nickname (optional)',
@@ -130,18 +143,18 @@ en:{
  vip:'⭐ Membership', member:'Member', memberUntil:'Member until {d}', freeUser:'You are on the free plan', benefits:'Member features', b1:'Up to {m} paper accounts', b2:'Excel report (dividend tax summary, realized P/L, per-stock totals)', b3:'Email reminder 3 days before ex-dates',
  plan:'Plan', monthly:'Monthly', yearly2:'Yearly', perMonth:'/ month', perYear:'/ year', payHow:'How to pay', payRef:'Payment reference (last 5 digits / transaction ID)', submitPay:'I have paid — submit',
  submitted:'Submitted. Membership starts once the admin confirms.', history:'Payment history', pending:'Pending', approved:'Active', rejected:'Rejected', revoked:'Revoked', noPayInfo:'Payment details are not set up yet. Please try later.',
- csv:'⬇ Export Excel report', po:'Dividend payouts', poSoon:'Coming in', poYear:'Received this year', poNext:'Upcoming payments', poWait:'Payment date not announced yet', poPaid:'Received this year (by payment month)', poNone:'No announced dividends right now', poNote:'Only dividends the company has announced, no estimates. Payment dates come from MOPS and TWSE and update daily at 18:00; amounts are before tax.', poLock:'Upgrade to see payment dates and your payout calendar', poUp:'Upgrade', tAnn:'Announced', tWait:'Pending', tPaid:'Received', payDate:'Paid on', payWait:'Payment date pending', mon:'', xlFallback:'Could not load the Excel library, downloaded a CSV instead', ydiv:'Dividends by year', ydivN:'Payments', nhiTag:'≥20k: 2.11% NHI premium', y94:'Over NT$941k: the 8.5% credit is capped at NT$80k; compare the 28% separate rate', nTHold:'Hold', nTDiv:'Divs', nTVip:'VIP', memberOnlyHint:'Members only', remind:'Email me 3 days before ex-dates', renew:'Renew (adds after your current expiry)', disclaimer:'This site is a record-keeping and simulation tool and gives no investment advice.'
+ csv:'⬇ Export Excel report', menu:'Menu', me:'Signed in as', chgPw:'Change password', oldPw:'Current password', newPw8:'New password (min 8)', pwChanged:'Password updated', cancel:'Cancel', edit:'Edit', editTrade:'Edit trade', saveEdit:'Save changes', searchRec:'Search code, name or note', bonusBtn:'Bonus / stock dividend', bonusHint:'Shares received free: price 0, your average cost drops automatically. Stock dividends are already counted automatically; add one by hand only if it was missed.', bonusNote:'Stock dividend', instMenu:'Install on phone / computer', instT:'Install TW Stock Ledger', instS:'Open it from your home screen or desktop in one tap, full screen, no URL needed.', instBtn:'Install app', instLater:'Later', instDone:'Installed. Open it from your home screen or desktop.', instIos:'iPhone / iPad (Safari)', instIos1:'Open this site in Safari', instIos2:'Tap the Share button (square with an up arrow)', instIos3:'Choose "Add to Home Screen", then "Add"', instAnd:'Android (Chrome)', instAnd1:'Tap "⋮" at the top right', instAnd2:'Choose "Install app" or "Add to Home screen"', instPc:'Computer (Chrome / Edge)', instPc1:'Click the Install icon at the right of the address bar, or "⋮" → "Cast, save and share" → "Install page as app"', instPc2:'An icon appears on your desktop and Start menu, and it opens like a normal program', instGas:'Open the site at its main address to install it as an app:', po:'Dividend payouts', poSoon:'Coming in', poYear:'Received this year', poNext:'Upcoming payments', poWait:'Payment date not announced yet', poPaid:'Received this year (by payment month)', poNone:'No announced dividends right now', poNote:'Only dividends the company has announced, no estimates. Payment dates come from MOPS and TWSE and update daily at 18:00; amounts are before tax.', poLock:'Upgrade to see payment dates and your payout calendar', poUp:'Upgrade', tAnn:'Announced', tWait:'Pending', tPaid:'Received', payDate:'Paid on', payWait:'Payment date pending', mon:'', xlFallback:'Could not load the Excel library, downloaded a CSV instead', ydiv:'Dividends by year', ydivN:'Payments', nhiTag:'≥20k: 2.11% NHI premium', y94:'Over NT$941k: the 8.5% credit is capped at NT$80k; compare the 28% separate rate', nTHold:'Hold', nTDiv:'Divs', nTVip:'VIP', memberOnlyHint:'Members only', remind:'Email me 3 days before ex-dates', renew:'Renew (adds after your current expiry)', disclaimer:'This site is a record-keeping and simulation tool and gives no investment advice.'
 }};
 var ERR = {
 zh:{badEmail:'電子郵件格式不正確',pwShort:'密碼至少 8 位',exists:'此電郵已註冊，請直接登入',badLogin:'電郵或密碼錯誤',disabled:'此帳號已被停用',
  notVerified:'帳號尚未驗證，請用「忘記密碼」重設或重新註冊',codeWrong:'驗證碼錯誤',codeExpired:'驗證碼已過期或錯誤太多次，請重新寄送',wait1min:'請 1 分鐘後再寄',
  tooMany:'今天寄送次數太多，請明天再試',mailQuota:'今日電郵額度已用完，請明天再試',login:'請重新登入',noStock:'找不到這檔股票',badDate:'日期不正確（不能是未來日期）',
- badNum:'價格與股數需大於 0',oversell:'賣出股數超過當時持股',deleteOversell:'刪除後會造成之後的賣出超過持股，請先刪除較晚的賣出',notFound:'找不到紀錄',wait5min:'5 分鐘內只能更新一次',notSetup:'系統尚未初始化',
+ badNum:'股數需大於 0；賣出價格需大於 0（配股價格可填 0）',oldPwWrong:'目前密碼不對',oversell:'賣出股數超過當時持股',deleteOversell:'刪除後會造成之後的賣出超過持股，請先刪除較晚的賣出',notFound:'找不到紀錄',wait5min:'5 分鐘內只能更新一次',notSetup:'系統尚未初始化',
  memberOnly:'這是會員功能',noPrice:'暫時取不到報價',paperLimit:'模擬帳戶數已達上限',noCash:'模擬現金不足',needRef:'請填寫付款參考資料',pendingExists:'你已有一筆付款在審核中'},
 en:{badEmail:'Invalid email',pwShort:'Password must be at least 8 characters',exists:'Email already registered — please log in',badLogin:'Wrong email or password',disabled:'Account disabled',
  notVerified:'Account not verified — use "Forgot password" or sign up again',codeWrong:'Wrong code',codeExpired:'Code expired or too many attempts — resend',wait1min:'Please wait 1 minute',
  tooMany:'Too many codes today, try tomorrow',mailQuota:'Daily email quota used up, try tomorrow',login:'Please log in again',noStock:'Stock not found',badDate:'Invalid date (no future dates)',
- badNum:'Price and shares must be above 0',oversell:'Selling more shares than you held',deleteOversell:'Deleting this would make a later sell exceed holdings — delete the later sell first',notFound:'Record not found',wait5min:'You can refresh once every 5 minutes',notSetup:'System not set up yet',
+ badNum:'Shares must be above 0; sell price must be above 0 (bonus shares can be 0)',oldPwWrong:'Current password is wrong',oversell:'Selling more shares than you held',deleteOversell:'Deleting this would make a later sell exceed holdings — delete the later sell first',notFound:'Record not found',wait5min:'You can refresh once every 5 minutes',notSetup:'System not set up yet',
  memberOnly:'Members only',noPrice:'No quote available right now',paperLimit:'Paper account limit reached',noCash:'Not enough paper cash',needRef:'Please enter a payment reference',pendingExists:'You already have a payment pending review'}};
 var COLORS=['#2563eb','#d97706','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#0d9488','#9333ea','#ca8a04','#4f46e5','#be123c'];
 
@@ -225,12 +238,59 @@ function doReset(){call('reset',{email:S.email,code:$('cd').value,password:$('pw
 
 /* ============ 主畫面 ============ */
 function loadDash(){call('dashboard').then(function(d){S.d=d;render();etfPay(d);},function(e){if(e!=='login'){S.d=S.d||{err:e};render();toast(terr(e));}});}
-function tab(x){S.tab=x;if(x==='paper'){S.pl=null;if(!S.vipCfg)call('subInfo',{},true).then(function(r){S.vip=r;S.vipCfg={f:r.paperFree,m:r.paperMember};},function(){});}if(x==='vip')S.vip=null;render();window.scrollTo(0,0);}
+function tab(x){if(x!=='add'&&S.form&&S.form.editId)S.form={type:'buy'};S.menu=false;S.tab=x;if(x==='paper'){S.pl=null;if(!S.vipCfg)call('subInfo',{},true).then(function(r){S.vip=r;S.vipCfg={f:r.paperFree,m:r.paperMember};},function(){});}if(x==='vip')S.vip=null;render();window.scrollTo(0,0);}
 function refresh(){call('refresh').then(function(d){S.d=d;render();etfPay(d);toast(t('refreshed'));},function(e){toast(terr(e));});}
-function logout(){call('logout',{},true).catch(function(){});logoutLocal();}
+function logout(){S.menu=false;S.modal=null;call('logout',{},true).catch(function(){});logoutLocal();}
+/* ---------- 選單 / 視窗 ---------- */
+function menuHtml(){
+  if(!S.menu||!S.d||S.d.err)return '';
+  var u=S.d.user||{};
+  return '<div class="menu-bg" onclick="S.menu=false;render()"></div><div class="menu"><div class="who">'+t('me')+'<b>'+esc(u.email||S.email||'')+'</b>'+(u.name?esc(u.name)+' · ':'')+(S.d.member?'⭐ '+t('member'):t('freeUser'))+'</div>'+
+    '<button onclick="openModal(\'pw\')">🔑 '+t('chgPw')+'</button><button onclick="openModal(\'inst\')">📲 '+t('instMenu')+'</button><button onclick="logout()">↩ '+t('logout')+'</button></div>';
+}
+function openModal(m){S.menu=false;S.modal=m;S.mmsg=null;render();}
+function closeModal(){S.modal=null;render();}
+function modalHtml(){
+  if(!S.modal)return '';
+  var h='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">';
+  if(S.modal==='pw')h+='<h2>'+t('chgPw')+'</h2>'+(S.mmsg?'<div class="msg '+S.mmsg[0]+'">'+esc(S.mmsg[1])+'</div>':'')+
+    '<label>'+t('oldPw')+'</label><input id="opw" type="password" autocomplete="current-password"><label>'+t('newPw8')+'</label><input id="npw" type="password" autocomplete="new-password">'+
+    '<div class="inst-btns"><button class="btn" onclick="doChgPw()">'+t('save')+'</button><button class="btn ghost" onclick="closeModal()">'+t('cancel')+'</button></div>';
+  else h+='<h2>📲 '+t('instT')+'</h2><p class="mu" style="margin-top:0">'+t('instS')+'</p>'+instSteps()+'<div class="inst-btns">'+(deferredInstall?'<button class="btn" onclick="doInstall()">'+t('instBtn')+'</button>':'')+'<button class="btn ghost" onclick="closeModal()">'+t('cancel')+'</button></div>';
+  return h+'</div></div>';
+}
+function doChgPw(){var o=$('opw').value,n=$('npw').value;if(n.length<8){S.mmsg=['err',terr('pwShort')];render();return;}
+  call('changePw',{old:o,password:n}).then(function(){S.modal=null;render();toast(t('pwChanged'));},function(e){S.mmsg=['err',terr(e)];render();});}
+/* ---------- 安裝成 App（PWA，只在獨立網站） ---------- */
+var deferredInstall=null;
+function isStandalone(){try{return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}}
+function isIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function instSteps(){
+  if(!window.TW_API)return '<p>'+t('instGas')+'<br><b>https://mystockledger025-sudo.github.io/twstock/</b></p>';
+  var sec=function(ti,arr,on){return '<div style="margin-top:12px'+(on?'':';opacity:.85')+'"><b>'+t(ti)+'</b><ol class="steps">'+arr.map(function(k){return '<li>'+t(k)+'</li>';}).join('')+'</ol></div>';};
+  var ios=isIos(),and=/android/i.test(navigator.userAgent);
+  var a=[['instIos',['instIos1','instIos2','instIos3'],ios],['instAnd',['instAnd1','instAnd2'],and],['instPc',['instPc1','instPc2'],!ios&&!and]];
+  a.sort(function(x,y){return y[2]-x[2];});
+  return a.map(function(x){return sec(x[0],x[1],x[2]);}).join('');
+}
+function installCard(){
+  if(!window.TW_API||isStandalone())return '';
+  if(+(ls('tw_inst_later')||0)>Date.now())return '';
+  return '<div class="card inst"><div class="inst-row"><div class="inst-ic">📈</div><div><b>'+t('instT')+'</b><div class="sm mu">'+t('instS')+'</div></div></div>'+
+    '<div class="inst-btns"><button class="btn" onclick="doInstall()">'+t('instBtn')+'</button><button class="btn ghost" onclick="ls(\'tw_inst_later\',String(Date.now()+30*864e5));render()">'+t('instLater')+'</button></div></div>';
+}
+function doInstall(){
+  if(deferredInstall){var p=deferredInstall;deferredInstall=null;p.prompt();(p.userChoice||Promise.resolve()).then(function(){render();},function(){});return;}
+  openModal('inst');
+}
+if(window.addEventListener){
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;if(S.d&&!S.d.err)render();});
+  window.addEventListener('appinstalled',function(){deferredInstall=null;ls('tw_inst_later',String(Date.now()+3650*864e5));toast(t('instDone'));render();});
+  if(window.TW_API&&navigator.serviceWorker)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
 
 function renderApp(){
-  var d=S.d,h='<div class="top"><h1>📈 <span data-site>'+esc(siteN())+'</span></h1><button onclick="refresh()" title="refresh">⟳</button>'+langBtn()+'<button onclick="logout()">'+t('logout')+'</button></div><div class="wrap">';
+  var d=S.d,h='<div class="top"><h1>📈 <span data-site>'+esc(siteN())+'</span></h1><button onclick="refresh()" title="refresh">⟳</button>'+langBtn()+'<button onclick="S.menu=!S.menu;render()" title="'+t('menu')+'" aria-label="'+t('menu')+'">☰</button></div>'+menuHtml()+modalHtml()+'<div class="wrap">';
   if(!d){h+='<div class="empty">…</div>';}
   else if(d.err){h+='<div class="msg err">'+esc(terr(d.err))+'</div><button class="btn ghost" onclick="loadDash()">⟳</button>';}
   else h+=({home:vHome,hold:vHold,add:vAdd,rec:vRec,div:vDiv,paper:vPaper,vip:vVip}[S.tab])();
@@ -244,9 +304,10 @@ function colorMap(yearly){var m={},i=0;var codes={};Object.keys(yearly).forEach(
 
 function vHome(){
   var d=S.d,T=d.totals;
-  if(!d.trades.length)return '<div class="card empty">'+t('noData')+'</div>';
+  var instC=installCard();
+  if(!d.trades.length)return instC+'<div class="card empty">'+t('noData')+'</div>';
   var st=function(l,v,s,c){return '<div class="stat"><div class="l">'+l+'</div><div class="v '+(c||'')+'">'+v+'</div>'+(s?'<div class="s '+(c||'')+'">'+s+'</div>':'')+'</div>';};
-  var h='<div class="grid">'+
+  var h=instC+'<div class="grid">'+
     st(t('mv'),money(T.value))+st(t('cost'),money(T.cost))+
     st(t('unreal'),pm(T.unreal),T.cost?pct(T.unreal/T.cost*100):'',cls(T.unreal))+
     st(t('real'),pm(T.realized),'',cls(T.realized))+
@@ -331,7 +392,7 @@ function vHold(){
 function vAdd(){
   var f=S.form,isB=f.type!=='sell';
   if(!f.date)f.date=S.d.today;
-  var h='<div class="card">'+(S.msg?'<div class="msg '+S.msg[0]+'">'+esc(S.msg[1])+'</div>':'')+
+  var h='<div class="card">'+(f.editId?'<h2 style="margin-top:0">✏️ '+t('editTrade')+'</h2>':'')+(S.msg?'<div class="msg '+S.msg[0]+'">'+esc(S.msg[1])+'</div>':'')+
    '<div class="seg"><button class="'+(isB?'on buy':'')+'" onclick="setType(\'buy\')">'+t('buy')+'</button><button class="'+(!isB?'on sell':'')+'" onclick="setType(\'sell\')">'+t('sell')+'</button></div>'+
    '<label>'+t('stock')+'</label><div class="dd"><input id="sq" autocomplete="off" placeholder="'+t('stockPh')+'" value="'+esc(f.code?f.code+' '+(f.name||''):'')+'" oninput="sqIn(this.value)" onfocus="this.select()"><div id="ddl" class="ddl" style="display:none"></div></div>'+
    (f.code&&f.lastPrice?'<div class="hint">'+t('price')+' '+px(f.lastPrice)+(f.priceDate?' ('+f.priceDate+')':'')+'</div>':'')+
@@ -340,22 +401,31 @@ function vAdd(){
    '<label>'+t('qty')+'</label><input id="fq" type="number" inputmode="numeric" step="1" min="1" value="'+esc(f.qty||'')+'" oninput="S.form.qty=this.value;calc()">'+
    '<div class="chips">'+[1000,2000,5000,10000].map(function(n){return '<button onclick="setQty('+n+')">'+t('lotsLbl',{n:n/1000})+'</button>';}).join('')+'</div>'+
    '<div class="hint">'+t('qtyHint')+'</div>'+
+   (isB?'<div class="bonus"><button type="button" class="link" onclick="setBonus()"><b>'+t('bonusBtn')+'</b></button><span>'+t('bonusHint')+'</span></div>':'')+
    '<div class="row"><div><label>'+t('fee')+'</label><input id="ff" type="number" inputmode="decimal" min="0" value="'+esc(f.fee!=null?f.fee:'')+'" oninput="S.form.fee=this.value;S.form.feeEdited=1;calc(1)"></div>'+
    (isB?'':'<div><label>'+t('tax')+'</label><input id="ft" type="number" inputmode="decimal" min="0" value="'+esc(f.tax!=null?f.tax:'')+'" oninput="S.form.tax=this.value;S.form.taxEdited=1;calc(1)"></div>')+'</div>'+
    '<div class="hint">'+t('feeAuto')+'</div>'+
    '<label>'+t('note')+'</label><input id="fn" maxlength="100" value="'+esc(f.note||'')+'" oninput="S.form.note=this.value">'+
    '<div id="est" class="msg" style="background:#f3f4f6"></div>'+
-   '<button class="btn" style="background:'+(isB?'var(--up)':'var(--dn)')+'" onclick="saveTrade()">'+t('save')+' · '+(isB?t('buy'):t('sell'))+'</button></div>';
+   '<button class="btn" style="background:'+(isB?'var(--up)':'var(--dn)')+'" onclick="saveTrade()">'+(f.editId?t('saveEdit'):t('save')+' · '+(isB?t('buy'):t('sell')))+'</button>'+
+   (f.editId?'<div class="inst-btns"><button class="btn ghost" onclick="cancelEdit()">'+t('cancel')+'</button><button class="btn ghost" style="color:#b91c1c" onclick="delTrade(\''+f.editId+'\')">'+t('del')+'</button></div>':'')+'</div>';
   setTimeout(function(){calc();},0);
   return h;
 }
+function setBonus(){var f=S.form;f.price=0;f.fee=0;f.feeEdited=1;if(!f.note)f.note=t('bonusNote');$('fp').value='0';$('ff').value='0';$('fn').value=f.note;calc(1);}
+function cancelEdit(){S.form={type:'buy'};S.msg=null;tab('rec');}
+function editTrade(id){var x=S.d.trades.find(function(y){return String(y.id)===String(id);});if(!x)return;
+  S.form={editId:x.id,type:x.type,code:x.code,name:nm(x.code),date:x.date,price:x.price,qty:x.qty,fee:x.fee,tax:x.tax,note:x.note||'',feeEdited:1,taxEdited:1};S.msg=null;tab('add');}
 function setType(x){S.form.type=x;S.form.taxEdited=0;S.msg=null;render();}
 function setQty(n){S.form.qty=n;$('fq').value=n;calc();}
-var sqT;
+var sqT,sqN=0;
 function sqIn(v){
-  S.form.code='';S.form.name='';clearTimeout(sqT);var box=$('ddl');
+  S.form.code='';S.form.name='';clearTimeout(sqT);var box=$('ddl'),my=++sqN;
   if(!v.trim()){box.style.display='none';return;}
+  box.innerHTML='<div class="mu">…</div>';box.style.display='block';
   sqT=setTimeout(function(){call('search',{q:v.trim()},true).then(function(r){
+    if(my!==sqN||!$('ddl'))return;   // 只顯示最後一次輸入的結果
+    box=$('ddl');
     if(!r.length){box.innerHTML='<div class="mu">—</div>';box.style.display='block';return;}
     box.innerHTML=r.map(function(s,i){return '<div onclick="pick('+i+')"><b>'+esc(s.code)+'</b> '+esc(s.name)+' <span class="tag">'+esc(s.market)+'</span><span class="sm mu" style="float:right">'+(s.price?px(s.price):'')+'</span></div>';}).join('');
     box.style.display='block';S._sr=r;},function(){});},250);
@@ -377,6 +447,7 @@ function calc(manual){
 function saveTrade(){
   var f=S.form;if(!f.code){S.msg=['err',t('unknownStock')];render();return;}
   var p={type:f.type,code:f.code,date:$('fd').value,price:$('fp').value,qty:$('fq').value,fee:$('ff').value||0,tax:$('ft')?$('ft').value||0:0,note:$('fn').value};
+  if(f.editId){p.id=f.editId;call('updateTrade',p).then(function(d){S.d=d;S.form={type:'buy'};S.msg=null;tab('rec');toast(t('saved'));},function(e){S.msg=['err',terr(e)];render();});return;}
   call('addTrade',p).then(function(d){S.d=d;S.form={type:f.type,date:p.date};S.msg=['ok',t('saved')+'：'+(f.type==='buy'?t('buy'):t('sell'))+' '+f.code+' '+f.name+' '+fmt(p.qty)+' '+t('sh')];render();},
     function(e){S.msg=['err',terr(e)];render();});
 }
@@ -384,14 +455,19 @@ function saveTrade(){
 /* ---------- 紀錄 ---------- */
 function vRec(){
   var tr=S.d.trades;if(!tr.length)return '<div class="card empty">'+t('noData')+'</div>';
-  return '<div class="card"><div style="display:flex;align-items:center;margin-bottom:10px"><h2 style="margin:0;flex:1">'+t('tRec')+' ('+tr.length+')</h2>'+csvBtn('real')+'</div><div class="list">'+tr.map(function(x){
-    var amt=x.price*x.qty,net=x.type==='buy'?amt+x.fee:amt-x.fee-x.tax;
-    return '<div class="it"><div><div><span class="tag '+x.type+'" style="margin:0 6px 0 0">'+(x.type==='buy'?t('buy'):t('sell'))+'</span><b>'+esc(x.code)+' '+esc(nm(x.code))+'</b></div>'+
-      '<div class="sm mu">'+x.date+' · '+fmt(x.qty)+' '+t('sh')+' @ '+px(x.price)+'</div>'+
-      '<div class="sm mu">'+t('fee')+' '+fmt(x.fee)+(x.type==='sell'?' · '+t('tax')+' '+fmt(x.tax):'')+(x.note?' · '+esc(x.note):'')+'</div></div>'+
-      '<div class="r"><div class="b">'+money(net)+'</div><button class="link" style="color:#b91c1c;font-size:13px;margin-top:6px" onclick="delTrade(\''+x.id+'\')">'+t('del')+'</button></div></div>';}).join('')+'</div></div>';
+  var q=(S.rq||'').toLowerCase();
+  var list=tr.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}).filter(function(x){return !q||(x.code+' '+nm(x.code)+' '+(x.note||'')).toLowerCase().indexOf(q)>=0;});
+  return '<div class="card"><div style="display:flex;align-items:center;margin-bottom:10px"><h2 style="margin:0;flex:1">'+t('tRec')+' ('+tr.length+')</h2>'+csvBtn('real')+'</div>'+
+    '<input class="rq" id="rq" placeholder="'+esc(t('searchRec'))+'" value="'+esc(S.rq||'')+'" oninput="S.rq=this.value;var p=this.selectionStart;render();var e=$(\'rq\');if(e){e.focus();e.setSelectionRange(p,p);}">'+
+    '<div class="list">'+list.map(function(x){
+    var amt=x.price*x.qty,net=x.type==='buy'?amt+x.fee:amt-x.fee-x.tax,bonus=x.type==='buy'&&!x.price;
+    return '<div class="it"><div><div class="ell"><span class="tag '+x.type+'" style="margin:0 6px 0 0">'+(bonus?t('bonusNote'):(x.type==='buy'?t('buy'):t('sell')))+'</span><b>'+esc(nm(x.code))+'</b></div>'+
+      '<div class="sm mu">'+x.date+' · '+esc(x.code)+' · '+fmt(x.qty)+' '+t('sh')+(bonus?'':' × '+px(x.price))+'</div>'+
+      ((x.fee||x.tax||x.note)?'<div class="sm mu ell">'+(x.fee?t('fee')+' '+fmt(x.fee):'')+(x.type==='sell'&&x.tax?' · '+t('tax')+' '+fmt(x.tax):'')+(x.note?((x.fee||x.tax)?' · ':'')+esc(x.note):'')+'</div>':'')+'</div>'+
+      '<div class="r"><div class="b">'+(bonus?'—':money(net))+'</div><button class="link" onclick="editTrade(\''+x.id+'\')">'+t('edit')+'</button></div></div>';}).join('')+
+    (list.length?'':'<div class="empty">—</div>')+'</div></div>';
 }
-function delTrade(id){if(!confirm(t('delQ')))return;call('deleteTrade',{id:id}).then(function(d){S.d=d;render();etfPay(d);toast(t('deleted'));},function(e){toast(terr(e));});}
+function delTrade(id){if(!confirm(t('delQ')))return;call('deleteTrade',{id:id}).then(function(d){S.d=d;if(S.form.editId){S.form={type:'buy'};S.tab='rec';}render();etfPay(d);toast(t('deleted'));},function(e){toast(terr(e));});}
 
 /* ---------- 股利 ---------- */
 function vDiv(){
